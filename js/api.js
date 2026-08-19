@@ -2,12 +2,10 @@ const TOKEN_STORAGE_KEY = "alfie-auth-token";
 const USER_STORAGE_KEY = "alfie-auth-user";
 const LOCAL_HOSTS = ["localhost", "127.0.0.1"];
 const CONFIGURED_GRAPHQL_URL = document.querySelector('meta[name="alfie-api-url"]')?.content.trim();
+const IS_LOCAL = LOCAL_HOSTS.includes(window.location.hostname);
 
-// En local el frontend y el backend usan puertos distintos.
-// Cuando publiquemos el backend cambiaremos aquí la URL de producción.
-const GRAPHQL_URL = CONFIGURED_GRAPHQL_URL || (
-  LOCAL_HOSTS.includes(window.location.hostname) ? "http://localhost:4000/graphql" : ""
-);
+// En local usamos el servidor del ordenador. GitHub Pages utilizara la URL de la etiqueta meta.
+const GRAPHQL_URL = IS_LOCAL ? "http://localhost:4000/graphql" : CONFIGURED_GRAPHQL_URL;
 
 async function graphqlRequest(query, variables = {}, token = null) {
   if (!GRAPHQL_URL) {

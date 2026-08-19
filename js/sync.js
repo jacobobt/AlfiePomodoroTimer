@@ -2,7 +2,7 @@ import {
   downloadStudyData,
   loadSavedSession,
   uploadStudyData,
-} from "./api.js";
+} from "./api.js?v=2";
 
 const SETTINGS_BASE = "alfie-timer-settings";
 const PROJECTS_BASE = "alfie-study-projects";
