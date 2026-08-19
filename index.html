@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f8f5" />
+    <!-- En producción, content contendrá la URL GraphQL publicada. -->
+    <meta name="alfie-api-url" content="" />
+    <meta
+      name="description"
+      content="Temporizador Pomodoro para organizar y medir tus horas de estudio."
+    />
+    <title>Alfie | Temporizador de estudio</title>
+    <link rel="icon" href="assets/alfie-mark.svg" type="image/svg+xml" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css?v=5" />
+  </head>
+  <body>
+    <nav class="navbar navbar-expand bg-white border-bottom">
+      <div class="container py-2">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="#">
+          <img src="assets/alfie-mark.svg" alt="" width="32" height="32" />
+          <span>Alfie</span>
+        </a>
+
+        <div class="d-flex align-items-center gap-2">
+          <div id="guest-account-actions">
+            <button
+              class="btn btn-success btn-sm"
+              id="open-auth"
+              type="button"
+              data-bs-toggle="modal"
+              data-bs-target="#auth-modal"
+            >
+              Iniciar sesión
+            </button>
+          </div>
+
+          <div class="d-none align-items-center gap-2" id="user-account-actions">
+            <span class="d-none d-md-inline small fw-semibold text-truncate account-name" id="account-name"></span>
+            <button class="btn btn-outline-secondary btn-sm" id="logout" type="button">Salir</button>
+          </div>
+
+          <button
+            class="btn btn-outline-secondary btn-sm"
+            id="open-settings"
+            type="button"
+            data-bs-toggle="modal"
+            data-bs-target="#settings-modal"
+          >
+            Ajustes
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-4 py-lg-5">
+      <div class="row g-4 align-items-center">
+        <section class="col-lg-8 text-center" aria-labelledby="page-title">
+          <p class="section-label mb-2">Sesión de estudio</p>
+          <h1 id="page-title" class="display-5 fw-bold mb-3">¿En qué vas a avanzar?</h1>
+          <p class="text-secondary mx-auto intro-text mb-4">
+            Elige un modo, elimina distracciones y concéntrate en una sola tarea.
+          </p>
+
+          <form class="card border-0 shadow-sm text-start mb-4 mx-auto study-form" id="study-form">
+            <div class="card-body p-3 p-md-4">
+              <p class="section-label mb-3">Plan de sesión</p>
+
+              <div class="row g-3">
+                <div class="col-md-5">
+                  <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                    <label class="form-label fw-semibold mb-0" for="project-select">Asignatura o proyecto</label>
+                    <button
+                      class="btn btn-link btn-sm p-0"
+                      id="open-projects"
+                      type="button"
+                      data-bs-toggle="modal"
+                      data-bs-target="#projects-modal"
+                    >
+                      Gestionar
+                    </button>
+                  </div>
+                  <select
+                    class="form-select"
+                    id="project-select"
+                    name="project"
+                    required
+                  >
+                    <option value="">Crea o selecciona un proyecto</option>
+                  </select>
+                  <div class="invalid-feedback">Selecciona un proyecto antes de iniciar.</div>
+                </div>
+
+                <div class="col-md-7">
+                  <label class="form-label fw-semibold" for="task-select">Tarea concreta</label>
+                  <select
+                    class="form-select"
+                    id="task-select"
+                    name="task"
+                  >
+                    <option value="">Sin tarea concreta</option>
+                  </select>
+                </div>
+
+                <div class="col-12">
+                  <label class="form-label fw-semibold" for="session-notes">
+                    Notas de la sesión <span class="text-secondary fw-normal">(opcional)</span>
+                  </label>
+                  <textarea
+                    class="form-control"
+                    id="session-notes"
+                    name="notes"
+                    rows="3"
+                    maxlength="2000"
+                    placeholder="Qué aprendiste, qué dificultad encontraste o cuál será el siguiente paso"
+                  ></textarea>
+                </div>
+              </div>
+            </div>
+          </form>
+
+          <div class="btn-group mode-selector mb-4" role="group" aria-label="Tipo de sesión">
+            <button class="btn btn-outline-success active" data-mode="focus" type="button">
+              Concentración
+            </button>
+            <button class="btn btn-outline-success" data-mode="shortBreak" type="button">
+              Descanso corto
+            </button>
+            <button class="btn btn-outline-success" data-mode="longBreak" type="button">
+              Descanso largo
+            </button>
+          </div>
+
+          <div class="timer mx-auto" aria-live="polite">
+            <svg class="timer__ring" viewBox="0 0 280 280" aria-hidden="true">
+              <circle class="timer__track" cx="140" cy="140" r="128"></circle>
+              <circle class="timer__progress" cx="140" cy="140" r="128"></circle>
+            </svg>
+            <div class="timer__content">
+              <span class="timer__label" id="timer-label">Concentración</span>
+              <time class="timer__time" id="timer-time" datetime="PT25M">25:00</time>
+              <span class="timer__status" id="timer-status">Preparado</span>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
+            <button class="btn btn-success px-4 fw-semibold" id="toggle-timer" type="button">
+              Iniciar
+            </button>
+            <button class="btn btn-outline-success px-4 fw-semibold" id="save-session" type="button" disabled>
+              Finalizar y guardar
+            </button>
+            <button class="btn btn-outline-secondary px-4 fw-semibold" id="reset-timer" type="button">
+              Reiniciar
+            </button>
+          </div>
+
+          <p class="text-secondary small mt-3 mb-0">
+            Pulsa la barra espaciadora para iniciar o pausar.
+          </p>
+        </section>
+
+        <aside class="col-lg-4" aria-labelledby="today-title">
+          <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+              <p class="section-label mb-2">Vista rápida</p>
+              <h2 id="today-title" class="h4 fw-bold mb-4">Hoy</h2>
+
+              <dl class="mb-4">
+                <div class="border-bottom pb-3 mb-3">
+                  <dt class="text-secondary small fw-normal">Tiempo estudiado</dt>
+                  <dd class="h3 fw-bold mb-0" id="today-study-time">0 h 00 min</dd>
+                </div>
+                <div>
+                  <dt class="text-secondary small fw-normal">Sesiones</dt>
+                  <dd class="h3 fw-bold mb-0" id="today-session-count">0</dd>
+                </div>
+              </dl>
+
+              <div>
+                <h3 class="h6 fw-bold mb-3">Sesiones de hoy</h3>
+                <p class="text-secondary small mb-0" id="empty-sessions-message">
+                  Todavía no hay sesiones completadas.
+                </p>
+                <ul class="list-group list-group-flush session-list" id="today-sessions-list"></ul>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <section class="mt-5" aria-labelledby="stats-title">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-3">
+          <div>
+            <p class="section-label mb-2">Evolución</p>
+            <h2 id="stats-title" class="h3 fw-bold mb-0">Estadísticas de estudio</h2>
+          </div>
+
+          <div class="btn-group stats-range-selector" role="group" aria-label="Periodo de comparación">
+            <button class="btn btn-outline-success active" data-stats-range="days" type="button">
+              Días
+            </button>
+            <button class="btn btn-outline-success" data-stats-range="weeks" type="button">
+              Semanas
+            </button>
+            <button class="btn btn-outline-success" data-stats-range="months" type="button">
+              Meses
+            </button>
+            <button class="btn btn-outline-success" data-stats-range="years" type="button">
+              Años
+            </button>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+          <div class="card-body p-3 p-md-4">
+            <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-4">
+              <div>
+                <h3 class="h5 fw-bold mb-1" id="stats-chart-title">Horas por día</h3>
+                <p class="text-secondary small mb-0" id="stats-chart-description">
+                  Comparación de los últimos 7 días.
+                </p>
+              </div>
+
+              <dl class="row g-3 stats-summary mb-0">
+                <div class="col-4 mb-0">
+                  <dt class="text-secondary small fw-normal">Total</dt>
+                  <dd class="fw-bold mb-0" id="stats-total">0 h 00 min</dd>
+                </div>
+                <div class="col-4 mb-0">
+                  <dt class="text-secondary small fw-normal">Promedio</dt>
+                  <dd class="fw-bold mb-0" id="stats-average">0 h 00 min</dd>
+                </div>
+                <div class="col-4 mb-0">
+                  <dt class="text-secondary small fw-normal">Mejor periodo</dt>
+                  <dd class="fw-bold mb-0" id="stats-best">Sin datos</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="stats-chart">
+              <canvas
+                id="study-chart"
+                width="320"
+                height="340"
+                role="img"
+                aria-label="Gráfico de barras con las horas estudiadas"
+              >
+                Tu navegador no permite mostrar el gráfico.
+              </canvas>
+              <p class="stats-chart__empty text-secondary small mb-0 d-none" id="stats-empty-message">
+                Guarda sesiones para empezar a comparar tus horas de estudio.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="mt-5" aria-labelledby="project-stats-title">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-3">
+          <div>
+            <p class="section-label mb-2">Distribución</p>
+            <h2 id="project-stats-title" class="h3 fw-bold mb-0">Horas por proyecto</h2>
+          </div>
+
+          <div class="btn-group project-range-selector" role="group" aria-label="Periodo por proyecto">
+            <button class="btn btn-outline-success" data-project-range="week" type="button">Semana</button>
+            <button class="btn btn-outline-success active" data-project-range="month" type="button">Mes</button>
+            <button class="btn btn-outline-success" data-project-range="year" type="button">Año</button>
+            <button class="btn btn-outline-success" data-project-range="all" type="button">Todo</button>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+          <div class="card-body p-3 p-md-4">
+            <dl class="row g-3 mb-4">
+              <div class="col-4 mb-0">
+                <dt class="text-secondary small fw-normal">Tiempo total</dt>
+                <dd class="h5 fw-bold mb-0" id="project-stats-total">0 h 00 min</dd>
+              </div>
+              <div class="col-4 mb-0">
+                <dt class="text-secondary small fw-normal">Proyectos</dt>
+                <dd class="h5 fw-bold mb-0" id="project-stats-count">0</dd>
+              </div>
+              <div class="col-4 mb-0">
+                <dt class="text-secondary small fw-normal">Sesiones</dt>
+                <dd class="h5 fw-bold mb-0" id="project-stats-sessions">0</dd>
+              </div>
+            </dl>
+
+            <div class="row g-4">
+              <div class="col-lg-7">
+                <h3 class="h6 fw-bold mb-3">Comparación de proyectos</h3>
+                <p class="text-secondary small mb-0" id="project-stats-empty">
+                  No hay sesiones en este periodo.
+                </p>
+                <div class="list-group list-group-flush project-stats-list" id="project-stats-list"></div>
+              </div>
+
+              <div class="col-lg-5 project-task-detail d-none" id="project-task-detail">
+                <p class="section-label mb-2">Detalle del proyecto</p>
+                <h3 class="h5 fw-bold mb-1" id="project-task-title">Proyecto</h3>
+                <p class="text-secondary small mb-3" id="project-task-summary"></p>
+                <div id="project-task-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="mt-5" id="study-calendar-section" aria-labelledby="calendar-title">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-3 mb-3">
+          <div>
+            <p class="section-label mb-2">Constancia</p>
+            <h2 id="calendar-title" class="h3 fw-bold mb-0">Calendario de estudio</h2>
+          </div>
+
+          <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-outline-secondary calendar-nav-button" id="calendar-previous" type="button" aria-label="Mes anterior">
+              ‹
+            </button>
+            <strong class="calendar-month-label text-center" id="calendar-month-label">Mes</strong>
+            <button class="btn btn-outline-secondary calendar-nav-button" id="calendar-next" type="button" aria-label="Mes siguiente">
+              ›
+            </button>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+          <div class="card-body p-3 p-md-4">
+            <dl class="row row-cols-2 row-cols-md-5 g-3 mb-4">
+              <div class="col mb-0">
+                <dt class="text-secondary small fw-normal">Total del mes</dt>
+                <dd class="h5 fw-bold mb-0" id="calendar-month-total">0 h 00 min</dd>
+              </div>
+              <div class="col mb-0">
+                <dt class="text-secondary small fw-normal">Días estudiados</dt>
+                <dd class="h5 fw-bold mb-0" id="calendar-study-days">0</dd>
+              </div>
+              <div class="col mb-0">
+                <dt class="text-secondary small fw-normal">Mejor día</dt>
+                <dd class="h6 fw-bold mb-0" id="calendar-best-day">Sin datos</dd>
+              </div>
+              <div class="col mb-0">
+                <dt class="text-secondary small fw-normal">Racha actual</dt>
+                <dd class="h5 fw-bold mb-0" id="calendar-current-streak">0 días</dd>
+              </div>
+              <div class="col mb-0">
+                <dt class="text-secondary small fw-normal">Racha máxima</dt>
+                <dd class="h5 fw-bold mb-0" id="calendar-best-streak">0 días</dd>
+              </div>
+            </dl>
+
+            <div class="calendar-weekdays" aria-hidden="true">
+              <span>Lun</span>
+              <span>Mar</span>
+              <span>Mié</span>
+              <span>Jue</span>
+              <span>Vie</span>
+              <span>Sáb</span>
+              <span>Dom</span>
+            </div>
+            <div class="study-calendar" id="study-calendar" role="grid" aria-label="Horas estudiadas por día"></div>
+
+            <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 mt-3 small text-secondary">
+              <span>Menos</span>
+              <span class="calendar-legend calendar-level-0" aria-label="Sin estudio"></span>
+              <span class="calendar-legend calendar-level-1" aria-label="Menos de 30 minutos"></span>
+              <span class="calendar-legend calendar-level-2" aria-label="Entre 30 y 60 minutos"></span>
+              <span class="calendar-legend calendar-level-3" aria-label="Entre 1 y 2 horas"></span>
+              <span class="calendar-legend calendar-level-4" aria-label="Más de 2 horas"></span>
+              <span>Más</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="mt-5" aria-labelledby="history-title">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-3 mb-3">
+          <div>
+            <p class="section-label mb-2">Registro de estudio</p>
+            <h2 id="history-title" class="h3 fw-bold mb-0">Historial por día</h2>
+          </div>
+
+          <div class="d-flex flex-column flex-sm-row align-items-sm-end gap-2">
+            <div>
+              <label class="form-label small fw-semibold mb-1" for="history-date">Seleccionar fecha</label>
+              <input class="form-control" id="history-date" type="date" />
+            </div>
+            <button
+              class="btn btn-success"
+              id="open-manual-session"
+              type="button"
+              data-bs-toggle="modal"
+              data-bs-target="#manual-session-modal"
+            >
+              Añadir sesión
+            </button>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+          <div class="card-body p-3 p-md-4">
+            <dl class="row g-3 mb-4">
+              <div class="col-sm-6 mb-0">
+                <dt class="text-secondary small fw-normal">Tiempo estudiado</dt>
+                <dd class="h4 fw-bold mb-0" id="history-study-time">0 h 00 min</dd>
+              </div>
+              <div class="col-sm-6 mb-0">
+                <dt class="text-secondary small fw-normal">Sesiones completadas</dt>
+                <dd class="h4 fw-bold mb-0" id="history-session-count">0</dd>
+              </div>
+            </dl>
+
+            <p class="text-secondary mb-0" id="history-empty-message">
+              No hay sesiones guardadas en esta fecha.
+            </p>
+            <ul
+              class="list-group list-group-flush session-list session-list--history"
+              id="history-sessions-list"
+            ></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="modal fade" id="projects-modal" tabindex="-1" aria-labelledby="projects-title" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <div>
+              <p class="section-label mb-1">Organización</p>
+              <h2 class="modal-title h5 fw-bold" id="projects-title">Proyectos y tareas</h2>
+            </div>
+            <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+
+          <div class="modal-body">
+            <form class="row g-2 mb-4" id="project-form">
+              <div class="col-sm">
+                <label class="visually-hidden" for="new-project-name">Nombre del proyecto</label>
+                <input
+                  class="form-control"
+                  id="new-project-name"
+                  name="projectName"
+                  type="text"
+                  placeholder="Nuevo proyecto o asignatura"
+                  autocomplete="off"
+                  required
+                />
+                <div class="invalid-feedback">Escribe un nombre nuevo y no repetido.</div>
+              </div>
+              <div class="col-sm-auto">
+                <button class="btn btn-success w-100" type="submit">Crear proyecto</button>
+              </div>
+            </form>
+
+            <p class="text-secondary small" id="projects-empty-message">
+              Todavía no has creado ningún proyecto.
+            </p>
+            <div class="list-group" id="projects-list"></div>
+
+            <p class="text-secondary small mt-3 mb-0">
+              Eliminar un proyecto o una tarea no borra las sesiones ya registradas.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="modal fade"
+      id="manual-session-modal"
+      tabindex="-1"
+      aria-labelledby="manual-session-title"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="manual-session-form">
+          <div class="modal-header">
+            <div>
+              <p class="section-label mb-1">Registro manual</p>
+              <h2 class="modal-title h5 fw-bold" id="manual-session-title">Añadir sesión de estudio</h2>
+            </div>
+            <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label fw-semibold" for="manual-project">Proyecto</label>
+                <select class="form-select" id="manual-project" name="projectId" required></select>
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-semibold" for="manual-task">Tarea</label>
+                <select class="form-select" id="manual-task" name="taskId"></select>
+              </div>
+              <div class="col-sm-7">
+                <label class="form-label fw-semibold" for="manual-date">Fecha</label>
+                <input class="form-control" id="manual-date" name="date" type="date" required />
+              </div>
+              <div class="col-sm-5">
+                <label class="form-label fw-semibold" for="manual-start-time">Hora de inicio</label>
+                <input class="form-control" id="manual-start-time" name="startTime" type="time" required />
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-semibold" for="manual-hours">Horas</label>
+                <input class="form-control" id="manual-hours" name="hours" type="number" min="0" max="24" value="0" required />
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-semibold" for="manual-minutes">Minutos</label>
+                <input class="form-control" id="manual-minutes" name="minutes" type="number" min="0" max="59" value="25" required />
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-semibold" for="manual-notes">
+                  Notas de la sesión <span class="text-secondary fw-normal">(opcional)</span>
+                </label>
+                <textarea
+                  class="form-control"
+                  id="manual-notes"
+                  name="notes"
+                  rows="3"
+                  maxlength="2000"
+                  placeholder="Qué aprendiste, dificultades o próximos pasos"
+                ></textarea>
+              </div>
+            </div>
+            <div class="alert alert-danger d-none mt-3 mb-0" id="manual-session-error" role="alert"></div>
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancelar</button>
+            <button class="btn btn-success" type="submit">Guardar sesión</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal fade" id="auth-modal" tabindex="-1" aria-labelledby="auth-title" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <div>
+              <p class="section-label mb-1">Cuenta</p>
+              <h2 class="modal-title h5 fw-bold" id="auth-title">Accede a Alfie</h2>
+            </div>
+            <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+
+          <div class="modal-body">
+            <ul class="nav nav-tabs mb-4" id="auth-tabs" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button
+                  class="nav-link active"
+                  id="login-tab"
+                  type="button"
+                  role="tab"
+                  data-bs-toggle="tab"
+                  data-bs-target="#login-panel"
+                  aria-controls="login-panel"
+                  aria-selected="true"
+                >
+                  Iniciar sesión
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button
+                  class="nav-link"
+                  id="register-tab"
+                  type="button"
+                  role="tab"
+                  data-bs-toggle="tab"
+                  data-bs-target="#register-panel"
+                  aria-controls="register-panel"
+                  aria-selected="false"
+                >
+                  Crear cuenta
+                </button>
+              </li>
+            </ul>
+
+            <div class="tab-content">
+              <div class="tab-pane fade show active" id="login-panel" role="tabpanel" aria-labelledby="login-tab">
+                <form id="login-form">
+                  <div class="mb-3">
+                    <label class="form-label fw-semibold" for="login-email">Email</label>
+                    <input class="form-control" id="login-email" name="email" type="email" autocomplete="email" required />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label fw-semibold" for="login-password">Contraseña</label>
+                    <input class="form-control" id="login-password" name="password" type="password" autocomplete="current-password" minlength="8" required />
+                  </div>
+                  <div class="alert alert-danger d-none" id="login-error" role="alert"></div>
+                  <button class="btn btn-success w-100" type="submit">Entrar</button>
+                </form>
+              </div>
+
+              <div class="tab-pane fade" id="register-panel" role="tabpanel" aria-labelledby="register-tab">
+                <form id="register-form">
+                  <div class="mb-3">
+                    <label class="form-label fw-semibold" for="register-name">Nombre</label>
+                    <input class="form-control" id="register-name" name="nombre" type="text" autocomplete="name" minlength="2" maxlength="80" required />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label fw-semibold" for="register-email">Email</label>
+                    <input class="form-control" id="register-email" name="email" type="email" autocomplete="email" maxlength="120" required />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label fw-semibold" for="register-password">Contraseña</label>
+                    <input class="form-control" id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label fw-semibold" for="register-password-confirmation">Repetir contraseña</label>
+                    <input class="form-control" id="register-password-confirmation" name="passwordConfirmation" type="password" autocomplete="new-password" minlength="8" maxlength="72" required />
+                  </div>
+                  <div class="alert alert-danger d-none" id="register-error" role="alert"></div>
+                  <button class="btn btn-success w-100" type="submit">Crear cuenta</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="settings-modal" tabindex="-1" aria-labelledby="settings-title" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <form class="modal-content" id="settings-form">
+          <div class="modal-header">
+            <div>
+              <p class="section-label mb-1">Temporizador</p>
+              <h2 class="modal-title h5 fw-bold" id="settings-title">Duraciones</h2>
+            </div>
+            <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label fw-semibold" for="focus-duration">Concentración</label>
+              <div class="input-group">
+                <input class="form-control" id="focus-duration" name="focus" type="number" min="1" max="180" required />
+                <span class="input-group-text">min</span>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold" for="short-break-duration">Descanso corto</label>
+              <div class="input-group">
+                <input class="form-control" id="short-break-duration" name="shortBreak" type="number" min="1" max="60" required />
+                <span class="input-group-text">min</span>
+              </div>
+            </div>
+
+            <div>
+              <label class="form-label fw-semibold" for="long-break-duration">Descanso largo</label>
+              <div class="input-group">
+                <input class="form-control" id="long-break-duration" name="longBreak" type="number" min="1" max="90" required />
+                <span class="input-group-text">min</span>
+              </div>
+            </div>
+
+            <hr class="my-4" />
+
+            <section aria-labelledby="backup-title">
+              <p class="section-label mb-2">Seguridad</p>
+              <h3 class="h6 fw-bold" id="backup-title">Copia de tus datos</h3>
+              <p class="text-secondary small">
+                Guarda tus sesiones, notas, proyectos y ajustes en un archivo JSON.
+              </p>
+              <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-outline-success" id="export-data" type="button">
+                  Exportar copia
+                </button>
+                <label class="btn btn-outline-secondary mb-0" for="import-data">
+                  Importar copia
+                </label>
+                <input
+                  class="visually-hidden"
+                  id="import-data"
+                  type="file"
+                  accept="application/json,.json"
+                />
+              </div>
+              <div class="alert d-none mt-3 mb-0" id="data-backup-status" role="status"></div>
+            </section>
+
+            <hr class="my-4" />
+
+            <section aria-labelledby="cloud-sync-title">
+              <p class="section-label mb-2">MongoDB</p>
+              <h3 class="h6 fw-bold" id="cloud-sync-title">Sincronización de datos</h3>
+              <p class="text-secondary small mb-3" id="cloud-sync-status">Inicia sesión para sincronizar.</p>
+              <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-outline-success" id="upload-cloud-data" type="button" disabled>
+                  Guardar en MongoDB
+                </button>
+                <button class="btn btn-outline-secondary" id="download-cloud-data" type="button" disabled>
+                  Recuperar de MongoDB
+                </button>
+              </div>
+              <div class="alert d-none mt-3 mb-0" id="cloud-sync-message" role="status"></div>
+            </section>
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancelar</button>
+            <button class="btn btn-success" type="submit">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- El parámetro de versión obliga al navegador a cargar el JavaScript actualizado. -->
+    <script src="js/app.js?v=15" defer></script>
+    <script type="module" src="js/auth.js?v=3"></script>
+    <script type="module" src="js/sync.js?v=4"></script>
+  </body>
+</html>

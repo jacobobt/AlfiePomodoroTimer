@@ -1,0 +1,85 @@
+# Alfie Pomodoro Timer
+
+Aplicación web para estudiar con sesiones Pomodoro y, en las próximas fases, registrar y analizar las horas dedicadas a cada asignatura.
+
+## Fase 1
+
+- Temporizador de concentración, descanso corto y descanso largo.
+- Iniciar, pausar, continuar y reiniciar.
+- Duraciones configurables y guardadas en `localStorage`.
+- Aviso sonoro al terminar.
+- Diseño responsive para móvil y escritorio.
+- Interfaz adaptada a Bootstrap para trabajar con botones, cards, grid, modal y formularios.
+- JavaScript puro comentado como material de aprendizaje.
+
+## Fase 2
+
+- Formulario para indicar asignatura/proyecto y tarea concreta.
+- Guardado de cada Pomodoro de concentración completado en `localStorage`.
+- Botón para finalizar y guardar una sesión antes de que termine el temporizador.
+- Bloqueo de cambio de modo mientras hay una sesión de concentración en curso.
+- Resumen de hoy con tiempo total estudiado y número de sesiones.
+- Lista de sesiones completadas hoy con hora de inicio, hora de fin y duración.
+- Notas opcionales en sesiones del temporizador y sesiones añadidas manualmente.
+- Exportación e importación de una copia de seguridad JSON con todos los datos.
+
+Para abrir el proyecto, inicia un servidor local en esta carpeta y visita la dirección que indique el terminal.
+
+## Backend GraphQL
+
+El backend está separado dentro de `backend/` y utiliza Express, Apollo, Mongoose y MongoDB.
+
+```bash
+cd backend
+npm install
+npm run db:up
+npm run dev
+```
+
+Con MongoDB y el servidor activos:
+
+- Estado HTTP: `http://localhost:4000/api/status`
+- GraphQL: `http://localhost:4000/graphql`
+
+El archivo `backend/.env` contiene solo la configuración local y no se incluye en Git.
+Para usar MongoDB Atlas más adelante bastará con cambiar `MONGO_URI`.
+
+El schema GraphQL incluye registro, inicio de sesión y consulta del usuario autenticado.
+Las contraseñas se guardan cifradas con bcrypt y el backend identifica al usuario mediante JWT.
+El frontend incluye formularios Bootstrap de registro y acceso conectados mediante `fetch`.
+Los usuarios autenticados pueden guardar y recuperar su copia de proyectos y sesiones en MongoDB.
+Después de cada cambio, el frontend mantiene primero la copia local y sincroniza MongoDB automáticamente.
+Las claves locales incluyen el identificador del usuario y nunca se comparten entre cuentas del mismo navegador.
+Antes de activar la sincronización, el frontend compara las copias y evita sobrescrituras accidentales.
+
+## Preparación para producción
+
+- `MONGO_URI` permite sustituir Docker por MongoDB Atlas sin cambiar el código.
+- `CORS_ORIGINS` contiene las direcciones autorizadas para usar la API.
+- La etiqueta `alfie-api-url` de `index.html` indicará la URL GraphQL publicada.
+- Las credenciales y el secreto JWT se configuran como variables del servicio y nunca se suben a Git.
+- `render.yaml` describe el servicio Node, su comprobación de salud y sus variables.
+- La API utiliza cabeceras de seguridad y limita las peticiones repetidas por dirección IP.
+
+`npm run check:data` comprueba los recuentos guardados sin mostrar información personal.
+
+## Publicación por fases
+
+### 1. Backend en Render
+
+1. Subir el proyecto a un repositorio de GitHub.
+2. En Render, crear un Blueprint conectado al repositorio. Render leerá `render.yaml`.
+3. Introducir `MONGO_URI` con la conexión de MongoDB Atlas.
+4. Introducir temporalmente en `CORS_ORIGINS` la dirección local y, después, la URL de GitHub Pages.
+5. Comprobar `https://TU-SERVICIO.onrender.com/api/status`.
+
+`JWT_SECRET` lo genera Render automáticamente. No hay que copiar el secreto del archivo `.env` local.
+
+### 2. Frontend en GitHub Pages
+
+1. Copiar la URL final de GraphQL, terminada en `/graphql`, en la etiqueta
+   `meta[name="alfie-api-url"]` de `index.html`.
+2. En GitHub, abrir `Settings > Pages` y publicar la rama principal desde la carpeta raiz.
+3. Añadir la URL exacta de GitHub Pages a `CORS_ORIGINS` en Render y desplegar de nuevo.
+
+La copia local seguirá funcionando si Render está temporalmente dormido o sin conexión.

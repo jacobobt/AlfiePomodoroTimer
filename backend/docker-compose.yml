@@ -1,0 +1,24 @@
+name: alfie-pomodoro
+
+services:
+  mongo:
+    image: mongo:8
+    container_name: alfie-mongo
+    restart: unless-stopped
+    ports:
+      - "27018:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: alfie
+      MONGO_INITDB_ROOT_PASSWORD: alfie-local
+      MONGO_INITDB_DATABASE: alfie
+    volumes:
+      - alfie-mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 })"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  alfie-mongo-data:
+    driver: local
