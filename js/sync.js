@@ -2,7 +2,7 @@ import {
   downloadStudyData,
   loadSavedSession,
   uploadStudyData,
-} from "./api.js?v=3";
+} from "./api.js?v=4";
 
 const SETTINGS_BASE = "alfie-timer-settings";
 const PROJECTS_BASE = "alfie-study-projects";
@@ -78,8 +78,6 @@ function normalizeStudyData(studyData) {
       focus: Number(settings.focus || 25),
       shortBreak: Number(settings.shortBreak || 5),
       longBreak: Number(settings.longBreak || 15),
-      soundEnabled: settings.soundEnabled !== false,
-      soundVolume: Number(settings.soundVolume ?? 60),
     },
     projects: (studyData.projects || []).map((project) => ({
       id: String(project.id),
@@ -218,7 +216,14 @@ async function downloadFromCloud() {
     );
     if (!confirmed) return;
 
-    localStorage.setItem(getStorageKey(SETTINGS_BASE), JSON.stringify(studyData.settings));
+    const localSettings = readJson(getStorageKey(SETTINGS_BASE), {});
+    const mergedSettings = {
+      ...studyData.settings,
+      soundEnabled: localSettings.soundEnabled !== false,
+      soundVolume: Number(localSettings.soundVolume ?? 60),
+    };
+
+    localStorage.setItem(getStorageKey(SETTINGS_BASE), JSON.stringify(mergedSettings));
     localStorage.setItem(getStorageKey(PROJECTS_BASE), JSON.stringify(studyData.projects));
     localStorage.setItem(getStorageKey(SESSIONS_BASE), JSON.stringify(studyData.sessions));
     window.location.reload();

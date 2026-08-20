@@ -81,7 +81,17 @@ export async function uploadStudyData(token, studyData) {
       }
     }
   `;
-  const data = await graphqlRequest(query, { datos: studyData }, token);
+  // El sonido es una preferencia del dispositivo. Enviamos a MongoDB solo
+  // los ajustes compartidos para mantener compatibilidad con el backend anterior.
+  const cloudData = {
+    ...studyData,
+    settings: {
+      focus: studyData.settings.focus,
+      shortBreak: studyData.settings.shortBreak,
+      longBreak: studyData.settings.longBreak,
+    },
+  };
+  const data = await graphqlRequest(query, { datos: cloudData }, token);
   return data.sincronizarDatos;
 }
 
@@ -89,7 +99,7 @@ export async function downloadStudyData(token) {
   const query = `
     query MisDatos {
       misDatos {
-        settings { focus shortBreak longBreak soundEnabled soundVolume }
+        settings { focus shortBreak longBreak }
         projects {
           id name createdAt
           tasks { id name }
