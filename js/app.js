@@ -7,6 +7,8 @@ document.addEventListener("DOMContentLoaded", () => {
     focus: 25,
     shortBreak: 5,
     longBreak: 15,
+    soundEnabled: true,
+    soundVolume: 60,
   };
 
   const MODE_LABELS = {
@@ -136,6 +138,10 @@ document.addEventListener("DOMContentLoaded", () => {
     settingsModal: document.querySelector("#settings-modal"),
     settingsForm: document.querySelector("#settings-form"),
     openSettingsButton: document.querySelector("#open-settings"),
+    soundEnabled: document.querySelector("#sound-enabled"),
+    soundVolume: document.querySelector("#sound-volume"),
+    soundVolumeValue: document.querySelector("#sound-volume-value"),
+    testSoundButton: document.querySelector("#test-sound"),
     exportDataButton: document.querySelector("#export-data"),
     importDataInput: document.querySelector("#import-data"),
     dataBackupStatus: document.querySelector("#data-backup-status"),
@@ -166,6 +172,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let selectedProjectStatsKey = "";
   let currentCalendarDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
   let statsResizeId = null;
+  let audioContext = null;
 
   function loadSettings() {
     const savedSettings = localStorage.getItem(SETTINGS_STORAGE_KEY);
@@ -1098,6 +1105,10 @@ document.addEventListener("DOMContentLoaded", () => {
       updateSessionControls();
     }
 
+    // Preparamos el audio durante el clic del usuario. Algunos navegadores
+    // bloquean sonidos si la página no ha recibido antes una interacción.
+    prepareCompletionSound();
+
     // Guardar la hora exacta de finalización evita que el reloj pierda tiempo
     // cuando el navegador ralentiza la pestaña en segundo plano.
     endsAt = Date.now() + remainingSeconds * 1000;
@@ -1197,25 +1208,55 @@ document.addEventListener("DOMContentLoaded", () => {
     resetTimer();
   }
 
-  function playCompletionSound() {
-    // Web Audio genera un aviso sin depender de un archivo externo.
-    // El navegador solo permite sonido después de que el usuario haya interactuado.
+  function getAudioContext() {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContext) return;
+    if (!AudioContext) return null;
 
-    const context = new AudioContext();
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
+    if (!audioContext) audioContext = new AudioContext();
+    return audioContext;
+  }
 
-    oscillator.frequency.value = 660;
-    gain.gain.setValueAtTime(0.0001, context.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.25, context.currentTime + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.7);
+  function prepareCompletionSound() {
+    if (!settings.soundEnabled) return;
 
-    oscillator.connect(gain);
-    gain.connect(context.destination);
-    oscillator.start();
-    oscillator.stop(context.currentTime + 0.7);
+    const context = getAudioContext();
+    if (context?.state === "suspended") context.resume().catch(() => {});
+  }
+
+  function playCompletionSound(useFormValues = false) {
+    // El botón Probar utiliza los valores que se ven en el formulario aunque
+    // todavía no se haya pulsado Guardar.
+    const soundEnabled = useFormValues ? true : settings.soundEnabled;
+    const volume = useFormValues ? Number(elements.soundVolume.value) : settings.soundVolume;
+
+    if (!soundEnabled || volume <= 0) return;
+
+    const context = getAudioContext();
+    if (!context) return;
+
+    if (context.state === "suspended") context.resume().catch(() => {});
+
+    // Cada número representa la frecuencia de una nota. Las tres notas forman
+    // un aviso breve y agradable sin necesitar un archivo MP3 externo.
+    const notes = [659, 784, 988];
+    const baseVolume = Math.min(1, Math.max(0, volume / 100)) * 0.22;
+
+    notes.forEach((frequency, index) => {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      const startsAt = context.currentTime + index * 0.18;
+      const endsAt = startsAt + 0.32;
+
+      oscillator.type = "sine";
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.0001, startsAt);
+      gain.gain.exponentialRampToValueAtTime(baseVolume, startsAt + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, endsAt);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start(startsAt);
+      oscillator.stop(endsAt);
+    });
   }
 
   function validateStudyForm() {
@@ -1427,6 +1468,9 @@ document.addEventListener("DOMContentLoaded", () => {
     elements.settingsForm.elements.focus.value = settings.focus;
     elements.settingsForm.elements.shortBreak.value = settings.shortBreak;
     elements.settingsForm.elements.longBreak.value = settings.longBreak;
+    elements.soundEnabled.checked = settings.soundEnabled;
+    elements.soundVolume.value = settings.soundVolume;
+    renderSoundSettings();
     elements.dataBackupStatus.classList.add("d-none");
   }
 
@@ -1502,6 +1546,8 @@ document.addEventListener("DOMContentLoaded", () => {
         focus: Number(backup.settings.focus),
         shortBreak: Number(backup.settings.shortBreak),
         longBreak: Number(backup.settings.longBreak),
+        soundEnabled: backup.settings.soundEnabled !== false,
+        soundVolume: Number(backup.settings.soundVolume ?? DEFAULT_SETTINGS.soundVolume),
       };
       const previousStorage = {
         settings: localStorage.getItem(SETTINGS_STORAGE_KEY),
@@ -1559,6 +1605,8 @@ document.addEventListener("DOMContentLoaded", () => {
       focus: Number(formData.get("focus")),
       shortBreak: Number(formData.get("shortBreak")),
       longBreak: Number(formData.get("longBreak")),
+      soundEnabled: formData.has("soundEnabled"),
+      soundVolume: Number(formData.get("soundVolume")),
     };
 
     // JSON.stringify convierte el objeto en texto para poder guardarlo.
@@ -1566,6 +1614,11 @@ document.addEventListener("DOMContentLoaded", () => {
     notifyStudyDataChanged();
     settingsModal.hide();
     resetTimer();
+  }
+
+  function renderSoundSettings() {
+    elements.soundVolume.disabled = !elements.soundEnabled.checked;
+    elements.soundVolumeValue.textContent = `${elements.soundVolume.value}%`;
   }
 
   elements.toggleButton.addEventListener("click", toggleTimer);
@@ -1583,6 +1636,9 @@ document.addEventListener("DOMContentLoaded", () => {
   elements.openManualSessionButton.addEventListener("click", openManualSession);
   elements.manualSessionForm.addEventListener("submit", saveManualSession);
   elements.openSettingsButton.addEventListener("click", openSettings);
+  elements.soundEnabled.addEventListener("change", renderSoundSettings);
+  elements.soundVolume.addEventListener("input", renderSoundSettings);
+  elements.testSoundButton.addEventListener("click", () => playCompletionSound(true));
   elements.settingsForm.addEventListener("submit", saveSettings);
   elements.exportDataButton.addEventListener("click", exportData);
   elements.importDataInput.addEventListener("change", importData);

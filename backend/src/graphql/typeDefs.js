@@ -26,12 +26,16 @@ export const typeDefs = `#graphql
     focus: Int!
     shortBreak: Int!
     longBreak: Int!
+    soundEnabled: Boolean!
+    soundVolume: Int!
   }
 
   input SettingsInput {
     focus: Int!
     shortBreak: Int!
     longBreak: Int!
+    soundEnabled: Boolean
+    soundVolume: Int
   }
 
   type Tarea {

@@ -30,6 +30,8 @@ const usuarioSchema = new Schema(
       focus: { type: Number, min: 1, max: 180, default: 25 },
       shortBreak: { type: Number, min: 1, max: 60, default: 5 },
       longBreak: { type: Number, min: 1, max: 90, default: 15 },
+      soundEnabled: { type: Boolean, default: true },
+      soundVolume: { type: Number, min: 0, max: 100, default: 60 },
     },
   },
   {

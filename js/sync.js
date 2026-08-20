@@ -2,7 +2,7 @@ import {
   downloadStudyData,
   loadSavedSession,
   uploadStudyData,
-} from "./api.js?v=2";
+} from "./api.js?v=3";
 
 const SETTINGS_BASE = "alfie-timer-settings";
 const PROJECTS_BASE = "alfie-study-projects";
@@ -57,7 +57,7 @@ function setLoading(loading) {
 function getLocalStudyData() {
   const settings = readJson(
     getStorageKey(SETTINGS_BASE),
-    { focus: 25, shortBreak: 5, longBreak: 15 },
+    { focus: 25, shortBreak: 5, longBreak: 15, soundEnabled: true, soundVolume: 60 },
   );
   const projects = readJson(getStorageKey(PROJECTS_BASE), []);
   const sessions = readJson(getStorageKey(SESSIONS_BASE), []).map((session) => ({
@@ -78,6 +78,8 @@ function normalizeStudyData(studyData) {
       focus: Number(settings.focus || 25),
       shortBreak: Number(settings.shortBreak || 5),
       longBreak: Number(settings.longBreak || 15),
+      soundEnabled: settings.soundEnabled !== false,
+      soundVolume: Number(settings.soundVolume ?? 60),
     },
     projects: (studyData.projects || []).map((project) => ({
       id: String(project.id),

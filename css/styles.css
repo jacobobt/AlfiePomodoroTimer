@@ -53,6 +53,20 @@ body {
   max-width: 720px;
 }
 
+.manage-projects-button {
+  color: var(--alfie-green);
+  background: #eef4f0;
+  border: 1px solid #c7d8cd;
+  font-weight: 700;
+}
+
+.manage-projects-button:hover,
+.manage-projects-button:focus-visible {
+  color: #fff;
+  background: var(--alfie-green);
+  border-color: var(--alfie-green);
+}
+
 .mode-selector {
   max-width: 540px;
   width: 100%;
@@ -72,6 +86,25 @@ body {
   --bs-btn-hover-border-color: var(--alfie-green);
   --bs-btn-active-bg: var(--alfie-green);
   --bs-btn-active-border-color: var(--alfie-green);
+}
+
+.form-check-input:checked {
+  background-color: var(--alfie-green);
+  border-color: var(--alfie-green);
+}
+
+.form-range::-webkit-slider-thumb {
+  background: var(--alfie-green);
+}
+
+.form-range::-moz-range-thumb {
+  background: var(--alfie-green);
+  border: 0;
+}
+
+.sound-volume-value {
+  width: 3rem;
+  text-align: right;
 }
 
 .timer {

@@ -5,7 +5,7 @@ import {
   loginUser,
   registerUser,
   saveSession,
-} from "./api.js?v=2";
+} from "./api.js?v=3";
 
 const elements = {
   authModal: document.querySelector("#auth-modal"),

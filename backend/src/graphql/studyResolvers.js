@@ -38,7 +38,13 @@ export const studyResolvers = {
       ]);
 
       return {
-        settings: usuario.settings,
+        settings: {
+          focus: usuario.settings?.focus || 25,
+          shortBreak: usuario.settings?.shortBreak || 5,
+          longBreak: usuario.settings?.longBreak || 15,
+          soundEnabled: usuario.settings?.soundEnabled !== false,
+          soundVolume: usuario.settings?.soundVolume ?? 60,
+        },
         projects: projects.map(projectForClient),
         sessions: sessions.map(sessionForClient),
       };
@@ -49,6 +55,15 @@ export const studyResolvers = {
       const usuario = requireUser(context.usuario);
       const projectIds = datos.projects.map((project) => String(project.id));
       const sessionIds = datos.sessions.map((session) => String(session.id));
+      const normalizedSettings = {
+        focus: datos.settings.focus,
+        shortBreak: datos.settings.shortBreak,
+        longBreak: datos.settings.longBreak,
+        // Durante el despliegue, una pestaña antigua puede no enviar todavía
+        // estos campos. Conservamos entonces el valor que ya tenía el usuario.
+        soundEnabled: datos.settings.soundEnabled ?? usuario.settings?.soundEnabled ?? true,
+        soundVolume: datos.settings.soundVolume ?? usuario.settings?.soundVolume ?? 60,
+      };
 
       const projectOperations = datos.projects.map((project) => ({
         replaceOne: {
@@ -100,7 +115,7 @@ export const studyResolvers = {
           usuarioId: usuario._id,
           ...(sessionIds.length ? { clientId: { $nin: sessionIds } } : {}),
         }),
-        Usuario.updateOne({ _id: usuario._id }, { $set: { settings: datos.settings } }, { runValidators: true }),
+        Usuario.updateOne({ _id: usuario._id }, { $set: { settings: normalizedSettings } }, { runValidators: true }),
       ]);
 
       return {
@@ -111,4 +126,3 @@ export const studyResolvers = {
     },
   },
 };
-

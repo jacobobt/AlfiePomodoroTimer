@@ -89,7 +89,7 @@ export async function downloadStudyData(token) {
   const query = `
     query MisDatos {
       misDatos {
-        settings { focus shortBreak longBreak }
+        settings { focus shortBreak longBreak soundEnabled soundVolume }
         projects {
           id name createdAt
           tasks { id name }
