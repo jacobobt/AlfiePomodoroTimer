@@ -155,3 +155,19 @@ Rasgos que deben mantenerse:
 - Ilustracion 2D calida, limpia y suavemente texturizada.
 
 La fotografia privada utilizada como referencia no forma parte del repositorio.
+
+## Prototipo funcional de Era 0
+
+La rama `codex/desarrollo` incluye una primera version jugable del rincon:
+
+- El modulo `js/world.js` recibe proyectos y sesiones desde la aplicacion.
+- El progreso se calcula al vuelo sumando `durationSeconds` por proyecto.
+- Canvas dibuja el cuarto, la iluminacion y los objetos de los doce hitos.
+- Alfie utiliza una ilustracion PNG independiente con respiracion suave.
+- Al cruzar un hito aparece una celebracion breve, respetando la preferencia
+  del sistema para reducir movimiento.
+- El selector del mundo sigue el proyecto del plan de sesion cuando este cambia,
+  pero tambien permite explorar otro proyecto sin modificar el plan.
+
+No se ha cambiado el formato de proyectos ni sesiones. Por eso esta capa visual
+puede probarse con datos locales y retirarse sin afectar al historial existente.

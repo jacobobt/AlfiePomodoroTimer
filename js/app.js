@@ -228,9 +228,22 @@ document.addEventListener("DOMContentLoaded", () => {
     notifyStudyDataChanged();
   }
 
+  function getWorldData() {
+    return {
+      projects,
+      sessions: studySessions,
+      selectedProjectId: elements.projectInput.value,
+    };
+  }
+
+  function notifyWorldDataChanged() {
+    window.dispatchEvent(new CustomEvent("alfie:world-data", { detail: getWorldData() }));
+  }
+
   function notifyStudyDataChanged() {
     // sync.js escucha este evento sin necesidad de mezclar su lógica con el temporizador.
     window.dispatchEvent(new CustomEvent("alfie:data-changed"));
+    notifyWorldDataChanged();
   }
 
   function createId(prefix) {
@@ -413,6 +426,7 @@ document.addEventListener("DOMContentLoaded", () => {
     fillTaskSelect(elements.projectInput, elements.taskInput, currentTaskId);
     fillProjectSelect(elements.manualProject, manualProjectId || preferredProjectId);
     fillTaskSelect(elements.manualProject, elements.manualTask, manualTaskId);
+    notifyWorldDataChanged();
   }
 
   function createProject(event) {
@@ -1628,6 +1642,7 @@ document.addEventListener("DOMContentLoaded", () => {
   elements.projectInput.addEventListener("input", validateStudyForm);
   elements.projectInput.addEventListener("change", () => {
     fillTaskSelect(elements.projectInput, elements.taskInput);
+    notifyWorldDataChanged();
   });
   elements.projectForm.addEventListener("submit", createProject);
   elements.manualProject.addEventListener("change", () => {
@@ -1692,5 +1707,5 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Los otros modulos ya pueden comparar esta copia local con MongoDB.
   document.documentElement.dataset.studyStorageReady = "true";
-  window.dispatchEvent(new CustomEvent("alfie:study-ready"));
+  window.dispatchEvent(new CustomEvent("alfie:study-ready", { detail: getWorldData() }));
 });

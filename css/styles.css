@@ -107,6 +107,77 @@ body {
   text-align: right;
 }
 
+.world-project-control {
+  width: min(100%, 320px);
+}
+
+.world-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid #c9d2ca;
+  border-radius: 8px;
+  background: #e8e2d6;
+  box-shadow: 0 12px 32px rgb(24 32 27 / 8%);
+}
+
+#alfie-world-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.world-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  padding: 24px;
+  color: var(--alfie-muted);
+  background: rgb(247 248 245 / 78%);
+  place-items: center;
+  text-align: center;
+}
+
+.world-empty.d-none {
+  display: none;
+}
+
+.world-summary {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.65fr) minmax(320px, 1fr);
+  gap: 32px;
+  align-items: center;
+}
+
+.world-summary__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.world-summary__stats div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.world-summary__stats strong {
+  margin-top: 3px;
+  font-size: 1.2rem;
+  overflow-wrap: anywhere;
+}
+
+.world-next-reward .progress {
+  height: 8px;
+  background: #dfe5df;
+}
+
+.world-next-reward .progress-bar {
+  background: var(--alfie-coral);
+  transition: width 0.35s ease;
+}
+
 .timer {
   position: relative;
   display: grid;
@@ -491,6 +562,12 @@ body {
   .calendar-day__duration {
     font-size: 0.62rem;
   }
+
+  .world-summary,
+  .world-summary__stats {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
 }
 
 @media (max-width: 991.98px) {
@@ -502,7 +579,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .timer__progress {
+  .timer__progress,
+  .world-next-reward .progress-bar {
     transition: none;
   }
 }
