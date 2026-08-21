@@ -7,6 +7,8 @@ Aplicación web para estudiar con sesiones Pomodoro y, en las próximas fases, r
 - Temporizador de concentración, descanso corto y descanso largo.
 - Iniciar, pausar, continuar y reiniciar.
 - Duraciones configurables y guardadas en `localStorage`.
+- Concentración configurable entre 1 minuto y 7 horas.
+- Modo compacto opcional con proyecto, tarea, contador y controles esenciales.
 - Aviso sonoro al terminar.
 - Diseño responsive para móvil y escritorio.
 - Interfaz adaptada a Bootstrap para trabajar con botones, cards, grid, modal y formularios.

@@ -57,9 +57,43 @@
       </div>
     </nav>
 
-    <main class="container py-4 py-lg-5">
-      <div class="row g-4 align-items-center">
-        <section class="col-lg-8 text-center" aria-labelledby="page-title">
+    <main class="container py-4 py-lg-5" id="app-main">
+      <section class="compact-timer-panel" id="compact-timer-panel" aria-labelledby="compact-timer-title">
+        <header class="mb-4">
+          <p class="section-label mb-1">Sesión de estudio</p>
+          <h1 class="h4 fw-bold mb-0" id="compact-timer-title">Concentración</h1>
+        </header>
+
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="compact-project-select">Proyecto</label>
+          <select class="form-select" id="compact-project-select">
+            <option value="">Selecciona un proyecto</option>
+          </select>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label small fw-semibold" for="compact-task-select">Tarea</label>
+          <select class="form-select" id="compact-task-select">
+            <option value="">Sin tarea concreta</option>
+          </select>
+        </div>
+
+        <div class="compact-timer-display" aria-live="polite">
+          <time id="compact-timer-time" datetime="PT25M">25:00</time>
+          <span id="compact-timer-status">Preparado</span>
+        </div>
+
+        <div class="d-grid gap-2 mt-4">
+          <button class="btn btn-success fw-semibold" id="compact-toggle-timer" type="button">Iniciar</button>
+          <button class="btn btn-outline-success fw-semibold" id="compact-save-session" type="button" disabled>
+            Finalizar y guardar
+          </button>
+          <button class="btn btn-outline-secondary fw-semibold" id="compact-reset-timer" type="button">Reiniciar</button>
+        </div>
+      </section>
+
+      <div class="row g-4 align-items-center" id="focus-layout">
+        <section class="col-lg-8 text-center" id="focus-panel" aria-labelledby="page-title">
           <p class="section-label mb-2">Sesión de estudio</p>
           <h1 id="page-title" class="display-5 fw-bold mb-3">¿En qué vas a avanzar?</h1>
           <p class="text-secondary mx-auto intro-text mb-4">
@@ -106,7 +140,7 @@
                   </select>
                 </div>
 
-                <div class="col-12">
+                <div class="col-12 session-notes-field">
                   <label class="form-label fw-semibold" for="session-notes">
                     Notas de la sesión <span class="text-secondary fw-normal">(opcional)</span>
                   </label>
@@ -147,7 +181,7 @@
             </div>
           </div>
 
-          <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
+          <div class="d-flex flex-wrap justify-content-center gap-2 mt-4" id="timer-controls">
             <button class="btn btn-success px-4 fw-semibold" id="toggle-timer" type="button">
               Iniciar
             </button>
@@ -159,12 +193,12 @@
             </button>
           </div>
 
-          <p class="text-secondary small mt-3 mb-0">
+          <p class="text-secondary small mt-3 mb-0 timer-keyboard-hint">
             Pulsa la barra espaciadora para iniciar o pausar.
           </p>
         </section>
 
-        <aside class="col-lg-4" aria-labelledby="today-title">
+        <aside class="col-lg-4" id="today-panel" aria-labelledby="today-title">
           <div class="card border-0 shadow-sm">
             <div class="card-body p-4">
               <p class="section-label mb-2">Vista rápida</p>
@@ -722,9 +756,10 @@
             <div class="mb-3">
               <label class="form-label fw-semibold" for="focus-duration">Concentración</label>
               <div class="input-group">
-                <input class="form-control" id="focus-duration" name="focus" type="number" min="1" max="180" required />
+                <input class="form-control" id="focus-duration" name="focus" type="number" min="1" max="420" required />
                 <span class="input-group-text">min</span>
               </div>
+              <div class="form-text">Máximo: 420 minutos (7 horas).</div>
             </div>
 
             <div class="mb-3">
@@ -742,6 +777,28 @@
                 <span class="input-group-text">min</span>
               </div>
             </div>
+
+            <hr class="my-4" />
+
+            <section aria-labelledby="compact-mode-title">
+              <p class="section-label mb-2">Vista</p>
+              <div class="d-flex justify-content-between align-items-start gap-3">
+                <div>
+                  <h3 class="h6 fw-bold mb-1" id="compact-mode-title">Modo compacto</h3>
+                  <p class="text-secondary small mb-0">Temporizador lateral con los controles esenciales.</p>
+                </div>
+                <div class="form-check form-switch m-0">
+                  <input
+                    class="form-check-input"
+                    id="compact-mode-enabled"
+                    name="compactMode"
+                    type="checkbox"
+                    role="switch"
+                  />
+                  <label class="visually-hidden" for="compact-mode-enabled">Activar modo compacto</label>
+                </div>
+              </div>
+            </section>
 
             <hr class="my-4" />
 
@@ -838,7 +895,7 @@
     <script src="js/worldCatalog.js?v=1" defer></script>
     <script src="js/worldScenes.js?v=1" defer></script>
     <script src="js/world.js?v=2" defer></script>
-    <script src="js/app.js?v=17" defer></script>
+    <script src="js/app.js?v=18" defer></script>
     <script type="module" src="js/auth.js?v=6"></script>
     <script type="module" src="js/sync.js?v=7"></script>
   </body>

@@ -9,6 +9,13 @@ document.addEventListener("DOMContentLoaded", () => {
     longBreak: 15,
     soundEnabled: true,
     soundVolume: 60,
+    compactMode: false,
+  };
+
+  const SETTINGS_LIMITS = {
+    focus: 420,
+    shortBreak: 60,
+    longBreak: 90,
   };
 
   const MODE_LABELS = {
@@ -83,6 +90,13 @@ document.addEventListener("DOMContentLoaded", () => {
     toggleButton: document.querySelector("#toggle-timer"),
     saveSessionButton: document.querySelector("#save-session"),
     resetButton: document.querySelector("#reset-timer"),
+    compactTime: document.querySelector("#compact-timer-time"),
+    compactStatus: document.querySelector("#compact-timer-status"),
+    compactToggleButton: document.querySelector("#compact-toggle-timer"),
+    compactSaveSessionButton: document.querySelector("#compact-save-session"),
+    compactResetButton: document.querySelector("#compact-reset-timer"),
+    compactProjectInput: document.querySelector("#compact-project-select"),
+    compactTaskInput: document.querySelector("#compact-task-select"),
     studyForm: document.querySelector("#study-form"),
     projectInput: document.querySelector("#project-select"),
     taskInput: document.querySelector("#task-select"),
@@ -139,6 +153,7 @@ document.addEventListener("DOMContentLoaded", () => {
     settingsForm: document.querySelector("#settings-form"),
     openSettingsButton: document.querySelector("#open-settings"),
     soundEnabled: document.querySelector("#sound-enabled"),
+    compactMode: document.querySelector("#compact-mode-enabled"),
     soundVolume: document.querySelector("#sound-volume"),
     soundVolumeValue: document.querySelector("#sound-volume-value"),
     testSoundButton: document.querySelector("#test-sound"),
@@ -174,6 +189,25 @@ document.addEventListener("DOMContentLoaded", () => {
   let statsResizeId = null;
   let audioContext = null;
 
+  function normalizeSettings(rawSettings = {}) {
+    const normalized = { ...DEFAULT_SETTINGS };
+
+    Object.entries(SETTINGS_LIMITS).forEach(([key, maximum]) => {
+      const value = Number(rawSettings[key]);
+      normalized[key] = Number.isFinite(value)
+        ? Math.min(maximum, Math.max(1, Math.round(value)))
+        : DEFAULT_SETTINGS[key];
+    });
+
+    normalized.soundEnabled = rawSettings.soundEnabled !== false;
+    const soundVolume = Number(rawSettings.soundVolume ?? DEFAULT_SETTINGS.soundVolume);
+    normalized.soundVolume = Number.isFinite(soundVolume)
+      ? Math.min(100, Math.max(0, soundVolume))
+      : DEFAULT_SETTINGS.soundVolume;
+    normalized.compactMode = rawSettings.compactMode === true;
+    return normalized;
+  }
+
   function loadSettings() {
     const savedSettings = localStorage.getItem(SETTINGS_STORAGE_KEY);
 
@@ -184,7 +218,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       // JSON.parse convierte el texto guardado en localStorage otra vez en objeto.
       // Combinamos con DEFAULT_SETTINGS por si en el futuro añadimos más opciones.
-      return { ...DEFAULT_SETTINGS, ...JSON.parse(savedSettings) };
+      return normalizeSettings(JSON.parse(savedSettings));
     } catch {
       return { ...DEFAULT_SETTINGS };
     }
@@ -424,6 +458,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     fillProjectSelect(elements.projectInput, preferredProjectId);
     fillTaskSelect(elements.projectInput, elements.taskInput, currentTaskId);
+    fillProjectSelect(elements.compactProjectInput, elements.projectInput.value);
+    fillTaskSelect(elements.compactProjectInput, elements.compactTaskInput, currentTaskId);
     fillProjectSelect(elements.manualProject, manualProjectId || preferredProjectId);
     fillTaskSelect(elements.manualProject, elements.manualTask, manualTaskId);
     notifyWorldDataChanged();
@@ -1064,6 +1100,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     elements.time.textContent = formattedTime;
     elements.time.dateTime = `PT${remainingSeconds}S`;
+    elements.compactTime.textContent = formattedTime;
+    elements.compactTime.dateTime = `PT${remainingSeconds}S`;
     elements.progress.style.strokeDashoffset = circleLength * (1 - remainingRatio);
     document.title = `${formattedTime} | Alfie`;
   }
@@ -1078,6 +1116,9 @@ document.addEventListener("DOMContentLoaded", () => {
     elements.saveSessionButton.disabled = !hasActiveSession;
     elements.projectInput.disabled = hasActiveSession;
     elements.taskInput.disabled = hasActiveSession;
+    elements.compactProjectInput.disabled = hasActiveSession;
+    elements.compactTaskInput.disabled = hasActiveSession;
+    elements.compactSaveSessionButton.disabled = !hasActiveSession;
 
     elements.modeButtons.forEach((button) => {
       const shouldBlockButton = hasActiveSession && button.dataset.mode !== currentMode;
@@ -1099,6 +1140,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const [statusText, buttonText] = statusContent[status];
     elements.status.textContent = statusText;
     elements.toggleButton.textContent = buttonText;
+    elements.compactStatus.textContent = statusText;
+    elements.compactToggleButton.textContent = buttonText;
   }
 
   function startTimer() {
@@ -1483,6 +1526,7 @@ document.addEventListener("DOMContentLoaded", () => {
     elements.settingsForm.elements.shortBreak.value = settings.shortBreak;
     elements.settingsForm.elements.longBreak.value = settings.longBreak;
     elements.soundEnabled.checked = settings.soundEnabled;
+    elements.compactMode.checked = settings.compactMode;
     elements.soundVolume.value = settings.soundVolume;
     renderSoundSettings();
     elements.dataBackupStatus.classList.add("d-none");
@@ -1520,7 +1564,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function isValidBackup(backup) {
     const validSettings = backup?.settings && ["focus", "shortBreak", "longBreak"].every((key) => {
-      return Number.isFinite(Number(backup.settings[key])) && Number(backup.settings[key]) > 0;
+      const value = Number(backup.settings[key]);
+      return Number.isFinite(value) && value > 0 && value <= SETTINGS_LIMITS[key];
     });
     const validProjects = Array.isArray(backup?.projects) && backup.projects.every((project) => {
       const validTasks = Array.isArray(project?.tasks) && project.tasks.every((task) => {
@@ -1556,13 +1601,7 @@ document.addEventListener("DOMContentLoaded", () => {
       );
       if (!shouldImport) return;
 
-      const importedSettings = {
-        focus: Number(backup.settings.focus),
-        shortBreak: Number(backup.settings.shortBreak),
-        longBreak: Number(backup.settings.longBreak),
-        soundEnabled: backup.settings.soundEnabled !== false,
-        soundVolume: Number(backup.settings.soundVolume ?? DEFAULT_SETTINGS.soundVolume),
-      };
+      const importedSettings = normalizeSettings(backup.settings);
       const previousStorage = {
         settings: localStorage.getItem(SETTINGS_STORAGE_KEY),
         projects: localStorage.getItem(PROJECTS_STORAGE_KEY),
@@ -1595,6 +1634,7 @@ document.addEventListener("DOMContentLoaded", () => {
       migrateProjectsFromSessions();
       renderProjectSelectors();
       renderProjectsManager();
+      applyCompactMode();
       resetTimer();
       renderTodayStats();
       renderHistory();
@@ -1615,19 +1655,26 @@ document.addEventListener("DOMContentLoaded", () => {
     event.preventDefault();
     const formData = new FormData(elements.settingsForm);
 
-    settings = {
+    settings = normalizeSettings({
       focus: Number(formData.get("focus")),
       shortBreak: Number(formData.get("shortBreak")),
       longBreak: Number(formData.get("longBreak")),
       soundEnabled: formData.has("soundEnabled"),
       soundVolume: Number(formData.get("soundVolume")),
-    };
+      compactMode: formData.has("compactMode"),
+    });
 
     // JSON.stringify convierte el objeto en texto para poder guardarlo.
     localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
     notifyStudyDataChanged();
     settingsModal.hide();
-    resetTimer();
+    applyCompactMode();
+    if (settings.compactMode && currentMode !== "focus") changeMode("focus");
+    else resetTimer();
+  }
+
+  function applyCompactMode() {
+    document.body.classList.toggle("compact-focus-mode", settings.compactMode);
   }
 
   function renderSoundSettings() {
@@ -1638,11 +1685,29 @@ document.addEventListener("DOMContentLoaded", () => {
   elements.toggleButton.addEventListener("click", toggleTimer);
   elements.saveSessionButton.addEventListener("click", finishAndSaveSession);
   elements.resetButton.addEventListener("click", resetTimer);
+  elements.compactToggleButton.addEventListener("click", toggleTimer);
+  elements.compactSaveSessionButton.addEventListener("click", finishAndSaveSession);
+  elements.compactResetButton.addEventListener("click", resetTimer);
   elements.studyForm.addEventListener("submit", (event) => event.preventDefault());
   elements.projectInput.addEventListener("input", validateStudyForm);
   elements.projectInput.addEventListener("change", () => {
     fillTaskSelect(elements.projectInput, elements.taskInput);
+    elements.compactProjectInput.value = elements.projectInput.value;
+    fillTaskSelect(elements.compactProjectInput, elements.compactTaskInput);
     notifyWorldDataChanged();
+  });
+  elements.taskInput.addEventListener("change", () => {
+    elements.compactTaskInput.value = elements.taskInput.value;
+  });
+  elements.compactProjectInput.addEventListener("change", () => {
+    elements.projectInput.value = elements.compactProjectInput.value;
+    fillTaskSelect(elements.projectInput, elements.taskInput);
+    fillTaskSelect(elements.compactProjectInput, elements.compactTaskInput);
+    elements.projectInput.classList.remove("is-invalid");
+    notifyWorldDataChanged();
+  });
+  elements.compactTaskInput.addEventListener("change", () => {
+    elements.taskInput.value = elements.compactTaskInput.value;
   });
   elements.projectForm.addEventListener("submit", createProject);
   elements.manualProject.addEventListener("change", () => {
@@ -1693,6 +1758,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // El historial muestra hoy al abrir la aplicación.
+  applyCompactMode();
   migrateProjectsFromSessions();
   renderProjectSelectors();
   renderProjectsManager();

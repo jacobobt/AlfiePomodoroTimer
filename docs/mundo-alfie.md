@@ -223,3 +223,16 @@ le corresponde. Las miniaturas se ordenan de mayor a menor tiempo e incluyen:
 La barra relativa no modifica la progresion: solo facilita la comparacion visual.
 El proyecto con mas dedicacion representa el 100 % y los demas muestran su
 proporcion. Pulsar una miniatura selecciona ese proyecto en el escenario principal.
+
+## Modo compacto de concentracion
+
+Los ajustes permiten sustituir temporalmente la aplicacion completa por un panel
+lateral de 370 px. El panel conserva los controles imprescindibles:
+
+- Proyecto y tarea sincronizados con el formulario principal.
+- Tiempo restante y estado de la sesion.
+- Iniciar, pausar, continuar, finalizar y guardar o reiniciar.
+
+La preferencia se guarda dentro de los ajustes del usuario en `localStorage` y
+forma parte de las copias de seguridad JSON. La concentracion admite valores de
+1 a 420 minutos; los descansos mantienen sus limites de 60 y 90 minutos.
