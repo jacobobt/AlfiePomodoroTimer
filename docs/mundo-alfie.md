@@ -137,3 +137,21 @@ monedas, compras, personalizacion y decisiones de construccion.
 
 La hoja de personaje sera la referencia principal para evitar que Alfie parezca
 un perro diferente en cada animacion.
+
+## Identidad visual aprobada
+
+La primera hoja de personaje fue aprobada como **Alfie v1**. Se conserva en
+`assets/world/alfie-character-sheet-v1.png` y sera la referencia para todas las
+poses, escenas y animaciones posteriores.
+
+Rasgos que deben mantenerse:
+
+- Pelaje rizado de color albaricoque y caramelo.
+- Orejas largas, estrechas, caidas y muy rizadas.
+- Ojos marron oscuro expresivos, sin proporcion exagerada.
+- Nariz grande de color marron muy oscuro.
+- Hocico relativamente fino y silueta reconocible de caniche.
+- Proporciones elegantes y expresion adorable, pero no infantil.
+- Ilustracion 2D calida, limpia y suavemente texturizada.
+
+La fotografia privada utilizada como referencia no forma parte del repositorio.
