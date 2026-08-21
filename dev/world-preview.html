@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Atlas visual · Mundo de Alfie</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="../css/styles.css" />
+    <style>
+      body { background: #f7f8f5; }
+      .preview-list { display: grid; gap: 40px; }
+      .preview-stage { aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid #c9d2ca; border-radius: 8px; background: #e8e2d6; }
+      .preview-stage canvas { display: block; width: 100%; height: 100%; }
+    </style>
+  </head>
+  <body>
+    <main class="container py-5">
+      <header class="mb-5">
+        <p class="section-label mb-2">Herramienta de desarrollo</p>
+        <h1 class="h2 fw-bold mb-2">Atlas visual del Mundo de Alfie</h1>
+        <p class="text-secondary mb-0">Las nueve eras completas renderizadas por el motor real de la aplicación.</p>
+      </header>
+      <div class="preview-list" id="preview-list"></div>
+    </main>
+
+    <script src="../js/worldCatalog.js"></script>
+    <script src="../js/worldScenes.js"></script>
+    <script src="world-preview.js"></script>
+  </body>
+</html>

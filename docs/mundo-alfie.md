@@ -171,3 +171,41 @@ La rama `codex/desarrollo` incluye una primera version jugable del rincon:
 
 No se ha cambiado el formato de proyectos ni sesiones. Por eso esta capa visual
 puede probarse con datos locales y retirarse sin afectar al historial existente.
+
+## Atlas completo: eras 1 a 8
+
+La progresion `progression-v1` continua con estas escalas:
+
+| Era | Horas | Escenario principal |
+| --- | ---: | --- |
+| 0 | 0–5 | El rincon |
+| 1 | 5–20 | El patio |
+| 2 | 20–50 | El jardin |
+| 3 | 50–100 | La casa |
+| 4 | 100–200 | La finca |
+| 5 | 200–350 | La costa |
+| 6 | 350–600 | Alfie City |
+| 7 | 600–1.000 | El reino de Alfie |
+| 8 | 1.000+ | El universo de Alfie |
+
+El catalogo contiene grandes recompensas hasta las 1.600 horas. A partir de ese
+punto, cada bloque adicional de 25 minutos sigue dejando una estrella. Por tanto,
+un proyecto nunca queda sin una siguiente huella visual.
+
+El codigo del mundo se divide en tres responsabilidades:
+
+- `worldCatalog.js`: eras, umbrales y nombres de recompensas.
+- `worldScenes.js`: funciones de Canvas que dibujan cada diorama.
+- `world.js`: proyectos, sesiones, progreso, navegacion y celebraciones.
+
+La aplicacion permite recorrer todas las eras ya alcanzadas con los controles de
+anterior y siguiente. La escena actual sigue siendo la predeterminada y explorar
+un recuerdo anterior no cambia las horas ni el proyecto seleccionado.
+
+Cada bloque completo de 25 minutos incrementa el contador de huellas y añade un
+detalle ambiental determinista: flores, luces o estrellas segun la era. Los hitos
+grandes muestran una celebracion breve y revelan el nombre de la recompensa.
+
+La galeria `dev/world-preview.html` renderiza las nueve eras con el mismo motor.
+Sirve para comparar la continuidad visual y revisar cambios sin crear sesiones de
+prueba ni modificar datos de usuario.

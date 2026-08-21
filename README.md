@@ -23,6 +23,21 @@ Aplicación web para estudiar con sesiones Pomodoro y, en las próximas fases, r
 - Notas opcionales en sesiones del temporizador y sesiones añadidas manualmente.
 - Exportación e importación de una copia de seguridad JSON con todos los datos.
 
+## Mundo de Alfie
+
+La rama `codex/desarrollo` incorpora un diorama Canvas que transforma las horas
+de cada proyecto en un mundo propio de Alfie:
+
+- Nueve eras desde el rincón inicial hasta el universo.
+- 69 grandes recompensas entre 25 minutos y 1.600 horas.
+- Huellas visuales por cada bloque completo de 25 minutos.
+- Navegación por las eras ya alcanzadas.
+- Celebraciones breves, modo día/noche y diseño responsive.
+- Progreso calculado desde las sesiones existentes, sin modificar su formato.
+
+La galería técnica `dev/world-preview.html` permite revisar las nueve eras sin
+crear sesiones ni modificar datos de usuario.
+
 Para abrir el proyecto, inicia un servidor local en esta carpeta y visita la dirección que indique el terminal.
 
 ## Backend GraphQL
