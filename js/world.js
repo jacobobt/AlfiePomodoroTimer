@@ -19,6 +19,9 @@ document.addEventListener("DOMContentLoaded", () => {
     progressBar: document.querySelector("#world-progress-bar"),
     unlockToast: document.querySelector("#world-unlock-toast"),
     unlockToastName: document.querySelector("#world-unlock-toast-name"),
+    gallery: document.querySelector("#world-project-gallery"),
+    galleryEmpty: document.querySelector("#world-gallery-empty"),
+    galleryCount: document.querySelector("#world-gallery-count"),
   };
 
   if (!catalog || !window.AlfieWorldScenes || !elements.canvas) return;
@@ -152,6 +155,101 @@ document.addEventListener("DOMContentLoaded", () => {
     elements.nextEra.disabled = viewedEraId >= currentProgress.currentEra.id;
   }
 
+  function drawProjectThumbnail(canvas, progress) {
+    const thumbnailContext = canvas.getContext("2d");
+    // El motor trabaja con 1600 x 900. Escalamos el contexto para obtener una
+    // miniatura más ligera sin mantener otro juego de coordenadas.
+    thumbnailContext.scale(0.5, 0.5);
+    const thumbnailRenderer = window.AlfieWorldScenes.createRenderer(thumbnailContext, alfieImage, {
+      reduceMotion: true,
+    });
+    thumbnailRenderer.draw({
+      now: 0,
+      totalMinutes: progress.totalMinutes,
+      viewedEra: progress.currentEra,
+      isNight: new Date().getHours() < 7 || new Date().getHours() >= 20,
+      celebrating: false,
+      has: (milestoneId) => progress.unlocked.some((milestone) => milestone.id === milestoneId),
+    });
+  }
+
+  function renderProjectGallery() {
+    const projectsWithProgress = worldData.projects
+      .map((project) => ({ project, progress: calculateProgress(project) }))
+      .sort((first, second) => {
+        const timeDifference = second.progress.totalSeconds - first.progress.totalSeconds;
+        return timeDifference || first.project.name.localeCompare(second.project.name, "es");
+      });
+    const maximumSeconds = projectsWithProgress[0]?.progress.totalSeconds || 0;
+
+    elements.gallery.innerHTML = "";
+    elements.galleryEmpty.classList.toggle("d-none", projectsWithProgress.length > 0);
+    elements.galleryCount.textContent = `${projectsWithProgress.length} ${projectsWithProgress.length === 1 ? "proyecto" : "proyectos"}`;
+
+    projectsWithProgress.forEach(({ project, progress }) => {
+      const relativePercentage = maximumSeconds
+        ? (progress.totalSeconds / maximumSeconds) * 100
+        : 0;
+      const card = document.createElement("button");
+      const canvas = document.createElement("canvas");
+      const body = document.createElement("span");
+      const heading = document.createElement("span");
+      const projectName = document.createElement("strong");
+      const projectTime = document.createElement("span");
+      const meta = document.createElement("span");
+      const eraName = document.createElement("span");
+      const comparison = document.createElement("span");
+      const track = document.createElement("span");
+      const bar = document.createElement("span");
+      const isSelected = String(project.id) === selectedProjectId;
+
+      card.type = "button";
+      card.className = `world-project-card${isSelected ? " is-selected" : ""}`;
+      card.dataset.projectId = String(project.id);
+      card.setAttribute("aria-pressed", String(isSelected));
+      card.setAttribute(
+        "aria-label",
+        `${project.name}: ${formatDuration(progress.totalSeconds)}, Era ${progress.currentEra.id}, ${progress.currentEra.name}`,
+      );
+
+      canvas.width = 800;
+      canvas.height = 450;
+      canvas.setAttribute("aria-hidden", "true");
+      body.className = "world-project-card__body";
+      heading.className = "world-project-card__heading";
+      projectName.textContent = project.name;
+      projectTime.className = "world-project-card__time";
+      projectTime.textContent = formatDuration(progress.totalSeconds);
+      meta.className = "world-project-card__meta";
+      eraName.textContent = `Era ${progress.currentEra.id} · ${progress.currentEra.name}`;
+      comparison.textContent = `${Math.round(relativePercentage)}%`;
+      track.className = "world-project-card__track";
+      track.setAttribute("role", "progressbar");
+      track.setAttribute("aria-label", `${project.name}: proporción respecto al proyecto con más horas`);
+      track.setAttribute("aria-valuemin", "0");
+      track.setAttribute("aria-valuemax", "100");
+      track.setAttribute("aria-valuenow", String(Math.round(relativePercentage)));
+      bar.className = "world-project-card__bar";
+      bar.style.width = `${relativePercentage}%`;
+
+      heading.append(projectName, projectTime);
+      meta.append(eraName, comparison);
+      track.appendChild(bar);
+      body.append(heading, meta, track);
+      card.append(canvas, body);
+      elements.gallery.appendChild(card);
+      drawProjectThumbnail(canvas, progress);
+
+      card.addEventListener("click", () => {
+        selectedProjectId = String(project.id);
+        elements.projectSelect.value = selectedProjectId;
+        previousMinutes = null;
+        viewedEraId = progress.currentEra.id;
+        updateSummary();
+      });
+    });
+  }
+
   function updateSummary() {
     const project = worldData.projects.find((item) => String(item.id) === selectedProjectId);
     elements.empty.classList.toggle("d-none", Boolean(project));
@@ -166,6 +264,7 @@ document.addEventListener("DOMContentLoaded", () => {
       elements.progress.setAttribute("aria-valuenow", "0");
       elements.progressBar.style.width = "0%";
       updateEraBrowser();
+      renderProjectGallery();
       return;
     }
 
@@ -189,6 +288,7 @@ document.addEventListener("DOMContentLoaded", () => {
       `${project.name}: ${formatDuration(progress.totalSeconds)}, Era ${progress.currentEra.id}, ${progress.currentEra.name}`,
     );
     updateEraBrowser();
+    renderProjectGallery();
   }
 
   function drawFrame(now) {
@@ -254,6 +354,9 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("alfie:study-ready", receiveWorldData);
 
   alfieImage.src = ALFIE_SPRITE;
-  alfieImage.addEventListener("load", () => drawFrame(performance.now()));
+  alfieImage.addEventListener("load", () => {
+    drawFrame(performance.now());
+    renderProjectGallery();
+  });
   window.requestAnimationFrame(animate);
 });

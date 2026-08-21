@@ -209,3 +209,17 @@ grandes muestran una celebracion breve y revelan el nombre de la recompensa.
 La galeria `dev/world-preview.html` renderiza las nueve eras con el mismo motor.
 Sirve para comparar la continuidad visual y revisar cambios sin crear sesiones de
 prueba ni modificar datos de usuario.
+
+## Comparacion entre proyectos
+
+La seccion `Tus mundos` convierte cada proyecto en una miniatura del diorama que
+le corresponde. Las miniaturas se ordenan de mayor a menor tiempo e incluyen:
+
+- Nombre y horas acumuladas.
+- Era actual del proyecto.
+- Escenario real construido con sus recompensas.
+- Porcentaje relativo frente al proyecto con mas horas.
+
+La barra relativa no modifica la progresion: solo facilita la comparacion visual.
+El proyecto con mas dedicacion representa el 100 % y los demas muestran su
+proporcion. Pulsar una miniatura selecciona ese proyecto en el escenario principal.

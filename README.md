@@ -32,6 +32,7 @@ de cada proyecto en un mundo propio de Alfie:
 - 69 grandes recompensas entre 25 minutos y 1.600 horas.
 - Huellas visuales por cada bloque completo de 25 minutos.
 - Navegación por las eras ya alcanzadas.
+- Galería comparativa de proyectos con miniaturas, horas y progreso relativo.
 - Celebraciones breves, modo día/noche y diseño responsive.
 - Progreso calculado desde las sesiones existentes, sin modificar su formato.
 

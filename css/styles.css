@@ -230,6 +230,94 @@ body {
   transition: width 0.35s ease;
 }
 
+.world-gallery {
+  border-top: 1px solid var(--alfie-line);
+}
+
+.world-project-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.world-project-card {
+  display: grid;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--alfie-line);
+  border-radius: 8px;
+  color: inherit;
+  background: #fff;
+  box-shadow: 0 5px 18px rgb(24 32 27 / 6%);
+  text-align: left;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.world-project-card:hover,
+.world-project-card:focus-visible {
+  border-color: var(--alfie-green);
+  box-shadow: 0 8px 24px rgb(24 32 27 / 12%);
+  transform: translateY(-2px);
+}
+
+.world-project-card.is-selected {
+  border-color: var(--alfie-green);
+  box-shadow: 0 0 0 2px rgb(40 100 67 / 18%);
+}
+
+.world-project-card canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #e8e2d6;
+}
+
+.world-project-card__body {
+  display: grid;
+  padding: 14px;
+  gap: 10px;
+}
+
+.world-project-card__heading,
+.world-project-card__meta {
+  display: flex;
+  min-width: 0;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.world-project-card__heading strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.world-project-card__time {
+  flex: 0 0 auto;
+  font-weight: 800;
+}
+
+.world-project-card__meta {
+  color: var(--alfie-muted);
+  font-size: 0.78rem;
+}
+
+.world-project-card__track {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #e1e6e1;
+}
+
+.world-project-card__bar {
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  background: var(--alfie-coral);
+}
+
 .timer {
   position: relative;
   display: grid;
@@ -620,6 +708,10 @@ body {
     grid-template-columns: 1fr;
     gap: 16px;
   }
+
+  .world-project-gallery {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 991.98px) {
@@ -628,12 +720,23 @@ body {
     border-top: 1px solid var(--alfie-line);
     border-left: 0;
   }
+
+  .world-project-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575.98px) {
+  .world-project-gallery {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .timer__progress,
   .world-next-reward .progress-bar,
-  .world-unlock-toast {
+  .world-unlock-toast,
+  .world-project-card {
     transition: none;
   }
 }
