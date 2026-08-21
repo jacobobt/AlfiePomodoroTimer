@@ -1,0 +1,139 @@
+# Mundo de Alfie
+
+## Vision del producto
+
+**You focus. Alfie gets a better life.**
+
+Cada minuto de concentracion completado construye el mundo de Alfie. El usuario
+no acumula puntos abstractos: ve una representacion persistente del tiempo que
+ha dedicado a un proyecto.
+
+Alfie es siempre el mismo caniche marron y vive dentro del escenario. El humor
+surge de sus acciones y de la diferencia entre su origen humilde y los grandes
+desbloqueos posteriores.
+
+## Reglas centrales
+
+1. Cada proyecto tiene un unico mundo.
+2. Las tareas organizan el trabajo, pero no crean mundos independientes.
+3. El progreso depende del tiempo acumulado, no del numero de tareas.
+4. Cuentan las sesiones del temporizador y las sesiones manuales.
+5. Si se elimina una sesion, su tiempo deja de contribuir al mundo.
+6. Los objetos desbloqueados permanecen visibles cuando el escenario crece.
+7. Durante una sesion las animaciones son tranquilas y poco frecuentes.
+8. Al completar una sesion puede mostrarse una celebracion breve.
+9. Un proyecto terminado debe poder archivarse conservando su mundo.
+10. El mundo se calcula desde el historial; no existe un saldo de puntos separado.
+
+## Fuente de verdad
+
+El progreso se deriva de las sesiones ya guardadas:
+
+```text
+sesiones del proyecto
+        -> suma de durationSeconds
+        -> minutos acumulados
+        -> hitos desbloqueados
+        -> escena visible
+```
+
+Este enfoque permite que los proyectos actuales obtengan inmediatamente el
+mundo que corresponde a sus horas. Tambien evita que la parte visual pueda
+desincronizarse del historial y de las estadisticas.
+
+## Motor de progresion
+
+La primera version utilizara un catalogo ordenado de hitos. Cada hito tendra:
+
+- Identificador estable.
+- Minutos necesarios.
+- Era a la que pertenece.
+- Objeto o mejora desbloqueada.
+- Tipo de reaccion de Alfie.
+- Posicion dentro del escenario.
+
+Un hito esta desbloqueado cuando los minutos del proyecto son iguales o
+superiores a su requisito. La barra de progreso se calcula entre el ultimo hito
+y el siguiente.
+
+El catalogo inicial se considerara `progression-v1`. Los identificadores y
+umbrales publicados no se modificaran silenciosamente, para que un mundo no
+cambie de forma inesperada al actualizar la aplicacion.
+
+## Era 0: El rincon
+
+La primera entrega cubre de 0 a 5 horas. Debe sentirse humilde, calida y
+generosa: durante las primeras horas ocurre algo visible con frecuencia.
+
+| Tiempo total | Desbloqueo | Reaccion sugerida |
+| --- | --- | --- |
+| 0 min | Alfie, suelo, manta sencilla y cuenco | Alfie duerme o respira |
+| 25 min | Primera pelota | La mira y mueve la cola |
+| 50 min | Primer snack | Se acerca a olerlo |
+| 75 min | Segunda pelota | Elige la pelota antigua |
+| 100 min | Hueso de juguete | Lo inspecciona |
+| 125 min | Cuenco mejorado con comida | Come tranquilamente |
+| 150 min | Primer trozo de pollo | Celebracion especial corta |
+| 175 min | Pato de goma | Lo observa con curiosidad |
+| 200 min | Manta mas comoda | Se tumba sobre ella |
+| 225 min | Cama pequena | Puede dormir al lado, no encima |
+| 250 min | Cesta de juguetes | Aparecen juguetes guardados |
+| 275 min | Lampara calida | Se enciende por la noche |
+| 300 min | Se revela la salida al patio | La camara se aleja ligeramente |
+
+La recompensa de 300 minutos sirve como transicion hacia Era 1. No elimina el
+rincon: revela que formaba parte de un espacio mayor.
+
+## Comportamiento de las recompensas
+
+- Una sesion normal muestra el objeto nuevo durante pocos segundos y vuelve al
+  estado tranquilo.
+- Si una sesion larga cruza varios hitos, se celebra el mas importante y se
+  presenta un resumen discreto de los demas.
+- Una sesion manual tambien desbloquea progreso, pero sin una animacion larga.
+- Los proyectos con horas antiguas muestran directamente todos sus hitos al
+  abrir el mundo por primera vez.
+- La proxima recompensa puede aparecer como `???`, mostrando solo el progreso.
+
+## Escena visual inicial
+
+La escena sera un diorama 2D responsive con una proporcion estable de 16:9 y un
+sistema interno de coordenadas. Se dividira en capas:
+
+1. Fondo e iluminacion.
+2. Suelo y limites del espacio.
+3. Objetos persistentes desbloqueados.
+4. Alfie y sus animaciones.
+5. Efectos breves de celebracion.
+
+La camara usara el mismo escenario completo y cambiara su encuadre segun la era.
+Esto permite alejarla progresivamente sin sustituir los objetos anteriores.
+
+La primera implementacion utilizara JavaScript puro, Canvas y recursos PNG con
+fondo transparente. Respetara la preferencia del sistema para reducir movimiento.
+
+## Alcance de la primera entrega
+
+- Selector del mundo por proyecto.
+- Calculo de minutos acumulados desde las sesiones.
+- Escena completa de Era 0.
+- Alfie visible en todo momento.
+- Una animacion tranquila y una celebracion.
+- Objetos persistentes para los trece hitos iniciales.
+- Barra hacia la siguiente recompensa.
+- Vista responsive para ordenador y movil.
+
+Quedan fuera de esta entrega el patio completo, jardin, casa, ciudad, economia,
+monedas, compras, personalizacion y decisiones de construccion.
+
+## Recursos necesarios antes de programar la escena
+
+1. Fotografia de referencia clara de Alfie.
+2. Hoja de personaje con vista frontal, lateral y tres cuartos.
+3. Poses iniciales: de pie, tumbado, durmiendo y celebrando.
+4. Paleta de color y reglas de proporcion del personaje.
+5. Boceto del rincon completo y del encuadre inicial.
+6. Lista de objetos con estilo visual consistente.
+
+La hoja de personaje sera la referencia principal para evitar que Alfie parezca
+un perro diferente en cada animacion.
