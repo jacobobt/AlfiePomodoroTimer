@@ -260,6 +260,13 @@ window.addEventListener("alfie:auth-changed", (event) => {
   }
 });
 window.addEventListener("alfie:data-changed", () => scheduleAutomaticSync());
+window.addEventListener("alfie:backup-imported", () => {
+  if (!currentSession?.token) return;
+
+  window.clearTimeout(autoSyncTimer);
+  syncReady = false;
+  elements.status.textContent = "Copia importada. Elige Guardar o Recuperar antes de sincronizar.";
+});
 window.addEventListener("alfie:study-ready", initializeSyncState);
 
 renderSyncState();

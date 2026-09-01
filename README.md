@@ -66,6 +66,7 @@ El schema GraphQL incluye registro, inicio de sesión y consulta del usuario aut
 Las contraseñas se guardan cifradas con bcrypt y el backend identifica al usuario mediante JWT.
 El frontend incluye formularios Bootstrap de registro y acceso conectados mediante `fetch`.
 Los usuarios autenticados pueden guardar y recuperar su copia de proyectos y sesiones en MongoDB.
+El backend acepta sesiones de concentración configuradas hasta 420 minutos, igual que el frontend.
 Después de cada cambio, el frontend mantiene primero la copia local y sincroniza MongoDB automáticamente.
 Las claves locales incluyen el identificador del usuario y nunca se comparten entre cuentas del mismo navegador.
 Antes de activar la sincronización, el frontend compara las copias y evita sobrescrituras accidentales.

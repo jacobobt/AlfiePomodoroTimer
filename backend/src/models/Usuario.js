@@ -27,7 +27,8 @@ const usuarioSchema = new Schema(
       select: false,
     },
     settings: {
-      focus: { type: Number, min: 1, max: 180, default: 25 },
+      // Debe coincidir con SETTINGS_LIMITS.focus del frontend.
+      focus: { type: Number, min: 1, max: 420, default: 25 },
       shortBreak: { type: Number, min: 1, max: 60, default: 5 },
       longBreak: { type: Number, min: 1, max: 90, default: 15 },
       soundEnabled: { type: Boolean, default: true },

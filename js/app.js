@@ -1641,7 +1641,10 @@ document.addEventListener("DOMContentLoaded", () => {
       renderStats();
       renderProjectStats();
       renderCalendar();
-      notifyStudyDataChanged();
+      // Importar reemplaza la copia local, pero no debe sobrescribir MongoDB
+      // hasta que el usuario elija expresamente Guardar o Recuperar.
+      notifyWorldDataChanged();
+      window.dispatchEvent(new CustomEvent("alfie:backup-imported"));
       showBackupStatus(`Copia importada: ${studySessions.length} sesiones recuperadas.`, "success");
     } catch (error) {
       showBackupStatus(error.message || "No se pudo importar la copia.", "danger");

@@ -16,7 +16,7 @@
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/styles.css?v=5" />
+    <link rel="stylesheet" href="css/styles.css?v=6" />
   </head>
   <body>
     <nav class="navbar navbar-expand bg-white border-bottom">
@@ -92,113 +92,128 @@
         </div>
       </section>
 
-      <div class="row g-4 align-items-center" id="focus-layout">
-        <section class="col-lg-8 text-center" id="focus-panel" aria-labelledby="page-title">
-          <p class="section-label mb-2">Sesión de estudio</p>
-          <h1 id="page-title" class="display-5 fw-bold mb-3">¿En qué vas a avanzar?</h1>
-          <p class="text-secondary mx-auto intro-text mb-4">
-            Elige un modo, elimina distracciones y concéntrate en una sola tarea.
-          </p>
+      <div class="row g-4 align-items-start" id="focus-layout">
+        <section class="col-xl-9" id="focus-panel" aria-labelledby="page-title">
+          <header class="focus-header mb-4">
+            <p class="section-label mb-1">Sesión de estudio</p>
+            <h1 id="page-title" class="h2 fw-bold mb-2">¿En qué vas a avanzar?</h1>
+            <p class="text-secondary intro-text mb-0">
+              Prepara una tarea y deja que Alfie se ocupe del tiempo.
+            </p>
+          </header>
 
-          <form class="card border-0 shadow-sm text-start mb-4 mx-auto study-form" id="study-form">
-            <div class="card-body p-3 p-md-4">
-              <p class="section-label mb-3">Plan de sesión</p>
-
-              <div class="row g-3">
-                <div class="col-md-5">
-                  <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
-                    <label class="form-label fw-semibold mb-0" for="project-select">Asignatura o proyecto</label>
-                    <button
-                      class="btn btn-sm manage-projects-button"
-                      id="open-projects"
-                      type="button"
-                      data-bs-toggle="modal"
-                      data-bs-target="#projects-modal"
-                    >
-                      Gestionar
-                    </button>
+          <div class="focus-workspace">
+            <form class="card border-0 shadow-sm study-form" id="study-form">
+              <div class="card-body p-3 p-md-4">
+                <div class="study-plan-heading mb-3">
+                  <div>
+                    <p class="section-label mb-1">Preparación</p>
+                    <h2 class="h5 fw-bold mb-0">Plan de sesión</h2>
                   </div>
-                  <select
-                    class="form-select"
-                    id="project-select"
-                    name="project"
-                    required
+                  <button
+                    class="btn btn-outline-secondary btn-sm manage-projects-button"
+                    id="open-projects"
+                    type="button"
+                    data-bs-toggle="modal"
+                    data-bs-target="#projects-modal"
                   >
-                    <option value="">Crea o selecciona un proyecto</option>
-                  </select>
-                  <div class="invalid-feedback">Selecciona un proyecto antes de iniciar.</div>
+                    Editar proyectos
+                  </button>
                 </div>
 
-                <div class="col-md-7">
-                  <label class="form-label fw-semibold" for="task-select">Tarea concreta</label>
-                  <select
-                    class="form-select"
-                    id="task-select"
-                    name="task"
-                  >
-                    <option value="">Sin tarea concreta</option>
-                  </select>
-                </div>
+                <div class="row g-3">
+                  <div class="col-12">
+                    <label class="form-label small fw-semibold" for="project-select">Proyecto o asignatura</label>
+                    <select
+                      class="form-select"
+                      id="project-select"
+                      name="project"
+                      required
+                    >
+                      <option value="">Crea o selecciona un proyecto</option>
+                    </select>
+                    <div class="invalid-feedback">Selecciona un proyecto antes de iniciar.</div>
+                  </div>
 
-                <div class="col-12 session-notes-field">
-                  <label class="form-label fw-semibold" for="session-notes">
-                    Notas de la sesión <span class="text-secondary fw-normal">(opcional)</span>
-                  </label>
-                  <textarea
-                    class="form-control"
-                    id="session-notes"
-                    name="notes"
-                    rows="3"
-                    maxlength="2000"
-                    placeholder="Qué aprendiste, qué dificultad encontraste o cuál será el siguiente paso"
-                  ></textarea>
+                  <div class="col-12">
+                    <label class="form-label small fw-semibold" for="task-select">Tarea</label>
+                    <select
+                      class="form-select"
+                      id="task-select"
+                      name="task"
+                    >
+                      <option value="">Sin tarea concreta</option>
+                    </select>
+                  </div>
+
+                  <div class="col-12 session-notes-field">
+                    <details class="session-notes-details">
+                      <summary>
+                        <span class="fw-semibold">Añadir notas</span>
+                        <span class="text-secondary small">Opcional</span>
+                      </summary>
+                      <div class="pt-3">
+                        <label class="visually-hidden" for="session-notes">Notas de la sesión</label>
+                        <textarea
+                          class="form-control"
+                          id="session-notes"
+                          name="notes"
+                          rows="3"
+                          maxlength="2000"
+                          placeholder="Qué aprendiste, qué dificultad encontraste o cuál será el siguiente paso"
+                        ></textarea>
+                      </div>
+                    </details>
+                  </div>
                 </div>
               </div>
+            </form>
+
+            <div class="timer-panel text-center">
+              <div class="btn-group mode-selector mb-3" role="group" aria-label="Tipo de sesión">
+                <button class="btn btn-outline-success active" data-mode="focus" type="button">
+                  Concentración
+                </button>
+                <button class="btn btn-outline-success" data-mode="shortBreak" type="button">
+                  Descanso corto
+                </button>
+                <button class="btn btn-outline-success" data-mode="longBreak" type="button">
+                  Descanso largo
+                </button>
+              </div>
+
+              <div class="timer mx-auto" aria-live="polite">
+                <svg class="timer__ring" viewBox="0 0 280 280" aria-hidden="true">
+                  <circle class="timer__track" cx="140" cy="140" r="128"></circle>
+                  <circle class="timer__progress" cx="140" cy="140" r="128"></circle>
+                </svg>
+                <div class="timer__content">
+                  <span class="timer__label" id="timer-label">Concentración</span>
+                  <time class="timer__time" id="timer-time" datetime="PT25M">25:00</time>
+                  <span class="timer__status" id="timer-status">Preparado</span>
+                </div>
+              </div>
+
+              <div class="d-flex flex-wrap justify-content-center gap-2 mt-3" id="timer-controls">
+                <button class="btn btn-success px-4 fw-semibold" id="toggle-timer" type="button">
+                  Iniciar
+                </button>
+                <button class="btn btn-outline-success px-4 fw-semibold" id="save-session" type="button" disabled>
+                  Finalizar y guardar
+                </button>
+                <button class="btn btn-outline-secondary px-4 fw-semibold" id="reset-timer" type="button">
+                  Reiniciar
+                </button>
+              </div>
+
+              <p class="text-secondary small mt-3 mb-0 timer-keyboard-hint">
+                Pulsa la barra espaciadora para iniciar o pausar.
+              </p>
             </div>
-          </form>
-
-          <div class="btn-group mode-selector mb-4" role="group" aria-label="Tipo de sesión">
-            <button class="btn btn-outline-success active" data-mode="focus" type="button">
-              Concentración
-            </button>
-            <button class="btn btn-outline-success" data-mode="shortBreak" type="button">
-              Descanso corto
-            </button>
-            <button class="btn btn-outline-success" data-mode="longBreak" type="button">
-              Descanso largo
-            </button>
           </div>
-
-          <div class="timer mx-auto" aria-live="polite">
-            <svg class="timer__ring" viewBox="0 0 280 280" aria-hidden="true">
-              <circle class="timer__track" cx="140" cy="140" r="128"></circle>
-              <circle class="timer__progress" cx="140" cy="140" r="128"></circle>
-            </svg>
-            <div class="timer__content">
-              <span class="timer__label" id="timer-label">Concentración</span>
-              <time class="timer__time" id="timer-time" datetime="PT25M">25:00</time>
-              <span class="timer__status" id="timer-status">Preparado</span>
-            </div>
-          </div>
-
-          <div class="d-flex flex-wrap justify-content-center gap-2 mt-4" id="timer-controls">
-            <button class="btn btn-success px-4 fw-semibold" id="toggle-timer" type="button">
-              Iniciar
-            </button>
-            <button class="btn btn-outline-success px-4 fw-semibold" id="save-session" type="button" disabled>
-              Finalizar y guardar
-            </button>
-            <button class="btn btn-outline-secondary px-4 fw-semibold" id="reset-timer" type="button">
-              Reiniciar
-            </button>
-          </div>
-
-          <p class="text-secondary small mt-3 mb-0 timer-keyboard-hint">
-            Pulsa la barra espaciadora para iniciar o pausar.
-          </p>
         </section>
 
-        <aside class="col-lg-4" id="today-panel" aria-labelledby="today-title">
+        <aside class="col-xl-3" id="today-panel" aria-labelledby="today-title">
           <div class="card border-0 shadow-sm">
             <div class="card-body p-4">
               <p class="section-label mb-2">Vista rápida</p>
@@ -895,8 +910,8 @@
     <script src="js/worldCatalog.js?v=1" defer></script>
     <script src="js/worldScenes.js?v=1" defer></script>
     <script src="js/world.js?v=2" defer></script>
-    <script src="js/app.js?v=18" defer></script>
+    <script src="js/app.js?v=19" defer></script>
     <script type="module" src="js/auth.js?v=6"></script>
-    <script type="module" src="js/sync.js?v=7"></script>
+    <script type="module" src="js/sync.js?v=8"></script>
   </body>
 </html>
