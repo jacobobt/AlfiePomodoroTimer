@@ -10,6 +10,9 @@ Aplicación web para estudiar con sesiones Pomodoro y, en las próximas fases, r
 - Concentración configurable entre 1 minuto y 7 horas.
 - Modo compacto opcional con proyecto, tarea, contador y controles esenciales.
 - Aviso sonoro al terminar.
+- Control suave cada 45 minutos en sesiones de más de una hora.
+- Pausa automática si un control no recibe respuesta durante dos minutos.
+- Recuperación pausada de una sesión activa después de cerrar o recargar Alfie.
 - Diseño responsive para móvil y escritorio.
 - Interfaz adaptada a Bootstrap para trabajar con botones, cards, grid, modal y formularios.
 - JavaScript puro comentado como material de aprendizaje.
@@ -40,6 +43,20 @@ cada proyecto en un mundo propio de Alfie:
 
 La galería técnica `dev/world-preview.html` permite revisar las nueve eras sin
 crear sesiones ni modificar datos de usuario.
+
+## Precisión de las sesiones largas
+
+Los controles de continuidad están activados inicialmente, pero se pueden
+desactivar en Ajustes. No existen horarios ni recordatorios programados:
+
+- Las sesiones de hasta 60 minutos funcionan como antes.
+- En sesiones más largas aparece una comprobación cada 45 minutos.
+- El aviso utiliza una sola nota corta y espera dos minutos.
+- Si no hay respuesta, Alfie pausa desde el instante del aviso y no cuenta la espera.
+- Si la página se cierra o recarga, la sesión se recupera pausada y no suma el
+  tiempo durante el que Alfie estuvo cerrado.
+- Si se olvida iniciar el contador, `Añadir sesión` permite registrar después la
+  fecha, la hora inicial y la duración reales.
 
 Para abrir el proyecto, inicia un servidor local en esta carpeta y visita la dirección que indique el terminal.
 

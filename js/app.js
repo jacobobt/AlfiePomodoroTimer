@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
     soundEnabled: true,
     soundVolume: 60,
     compactMode: false,
+    sessionCheckpoints: true,
   };
 
   const SETTINGS_LIMITS = {
@@ -34,12 +35,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const SETTINGS_STORAGE_BASE = "alfie-timer-settings";
   const SESSIONS_STORAGE_BASE = "alfie-study-sessions";
   const PROJECTS_STORAGE_BASE = "alfie-study-projects";
+  const ACTIVE_SESSION_STORAGE_BASE = "alfie-active-session";
   const LEGACY_STORAGE_OWNER_KEY = "alfie-legacy-storage-owner";
   const activeUserId = getActiveUserId();
   const storageOwner = activeUserId ? `user:${activeUserId}` : "guest";
   const SETTINGS_STORAGE_KEY = `${SETTINGS_STORAGE_BASE}:${storageOwner}`;
   const SESSIONS_STORAGE_KEY = `${SESSIONS_STORAGE_BASE}:${storageOwner}`;
   const PROJECTS_STORAGE_KEY = `${PROJECTS_STORAGE_BASE}:${storageOwner}`;
+  const ACTIVE_SESSION_STORAGE_KEY = `${ACTIVE_SESSION_STORAGE_BASE}:${storageOwner}`;
+  const sessionSafety = window.AlfieSessionSafety;
 
   function getActiveUserId() {
     try {
@@ -154,12 +158,19 @@ document.addEventListener("DOMContentLoaded", () => {
     openSettingsButton: document.querySelector("#open-settings"),
     soundEnabled: document.querySelector("#sound-enabled"),
     compactMode: document.querySelector("#compact-mode-enabled"),
+    sessionCheckpoints: document.querySelector("#session-checkpoints-enabled"),
     soundVolume: document.querySelector("#sound-volume"),
     soundVolumeValue: document.querySelector("#sound-volume-value"),
     testSoundButton: document.querySelector("#test-sound"),
     exportDataButton: document.querySelector("#export-data"),
     importDataInput: document.querySelector("#import-data"),
     dataBackupStatus: document.querySelector("#data-backup-status"),
+    checkpointPanels: document.querySelectorAll("[data-session-checkpoint]"),
+    checkpointTitles: document.querySelectorAll("[data-checkpoint-title]"),
+    checkpointDescriptions: document.querySelectorAll("[data-checkpoint-description]"),
+    checkpointActions: document.querySelectorAll("[data-checkpoint-actions]"),
+    checkpointContinueButtons: document.querySelectorAll("[data-checkpoint-continue]"),
+    checkpointPauseButtons: document.querySelectorAll("[data-checkpoint-pause]"),
   };
 
   const settingsModal = new bootstrap.Modal(elements.settingsModal);
@@ -188,6 +199,11 @@ document.addEventListener("DOMContentLoaded", () => {
   let currentCalendarDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
   let statsResizeId = null;
   let audioContext = null;
+  let nextCheckpointElapsed = null;
+  let pendingCheckpointElapsed = null;
+  let checkpointOpenedAt = null;
+  let checkpointPanelState = "hidden";
+  let lastPersistedRemaining = null;
 
   function normalizeSettings(rawSettings = {}) {
     const normalized = { ...DEFAULT_SETTINGS };
@@ -205,6 +221,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ? Math.min(100, Math.max(0, soundVolume))
       : DEFAULT_SETTINGS.soundVolume;
     normalized.compactMode = rawSettings.compactMode === true;
+    normalized.sessionCheckpoints = rawSettings.sessionCheckpoints !== false;
     return normalized;
   }
 
@@ -282,6 +299,170 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function createId(prefix) {
     return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+  }
+
+  function getElapsedFocusSeconds() {
+    return sessionSafety.getElapsedSeconds(totalSeconds, remainingSeconds);
+  }
+
+  function usesSessionCheckpoints() {
+    return currentMode === "focus"
+      && sessionSafety.shouldUseCheckpoints(totalSeconds, settings.sessionCheckpoints);
+  }
+
+  function hideCheckpointPanel() {
+    checkpointPanelState = "hidden";
+    elements.checkpointPanels.forEach((panel) => {
+      panel.classList.add("d-none");
+      panel.removeAttribute("data-state");
+    });
+  }
+
+  function showCheckpointPanel({
+    state,
+    title,
+    description,
+    continueText = "",
+    pauseText = "",
+    showActions = true,
+  }) {
+    checkpointPanelState = state;
+    elements.checkpointPanels.forEach((panel) => {
+      panel.classList.remove("d-none");
+      panel.dataset.state = state;
+    });
+    elements.checkpointTitles.forEach((element) => { element.textContent = title; });
+    elements.checkpointDescriptions.forEach((element) => { element.textContent = description; });
+    elements.checkpointActions.forEach((element) => {
+      element.classList.toggle("d-none", !showActions);
+    });
+    elements.checkpointContinueButtons.forEach((button) => { button.textContent = continueText; });
+    elements.checkpointPauseButtons.forEach((button) => { button.textContent = pauseText; });
+  }
+
+  function initializeCheckpointSchedule(elapsedSeconds = 0) {
+    pendingCheckpointElapsed = null;
+    checkpointOpenedAt = null;
+    nextCheckpointElapsed = usesSessionCheckpoints()
+      ? sessionSafety.getNextCheckpointElapsed(elapsedSeconds)
+      : null;
+    hideCheckpointPanel();
+  }
+
+  function clearActiveSessionStorage() {
+    localStorage.removeItem(ACTIVE_SESSION_STORAGE_KEY);
+    lastPersistedRemaining = null;
+  }
+
+  function persistActiveSession(force = false) {
+    if (!hasActiveFocusSession()) {
+      clearActiveSessionStorage();
+      return;
+    }
+
+    const safeRemainingSeconds = pendingCheckpointElapsed === null
+      ? remainingSeconds
+      : sessionSafety.getRemainingAtCheckpoint(totalSeconds, pendingCheckpointElapsed);
+
+    if (!force && safeRemainingSeconds === lastPersistedRemaining) return;
+
+    const activeSession = {
+      version: 1,
+      totalSeconds,
+      remainingSeconds: safeRemainingSeconds,
+      sessionStartedAt: sessionStartedAt.toISOString(),
+      projectId: activeSessionProjectId,
+      taskId: activeSessionTaskId,
+      project: activeSessionProject,
+      task: activeSessionTask,
+      notes: elements.sessionNotes.value,
+      nextCheckpointElapsed,
+      savedAt: new Date().toISOString(),
+    };
+
+    localStorage.setItem(ACTIVE_SESSION_STORAGE_KEY, JSON.stringify(activeSession));
+    lastPersistedRemaining = safeRemainingSeconds;
+  }
+
+  function showRecoveredSessionMessage() {
+    showCheckpointPanel({
+      state: "paused",
+      title: "Sesión recuperada y pausada",
+      description: "El tiempo fuera de Alfie no se ha contado.",
+      showActions: false,
+    });
+  }
+
+  function restoreActiveSession() {
+    let savedSession;
+
+    try {
+      savedSession = JSON.parse(localStorage.getItem(ACTIVE_SESSION_STORAGE_KEY));
+    } catch {
+      clearActiveSessionStorage();
+      return false;
+    }
+
+    const project = findProject(String(savedSession?.projectId || ""));
+    const parsedStart = new Date(savedSession?.sessionStartedAt);
+    const savedTotal = Number(savedSession?.totalSeconds);
+    const savedRemaining = Number(savedSession?.remainingSeconds);
+    const validSession = project
+      && Number.isFinite(savedTotal)
+      && savedTotal > 0
+      && Number.isFinite(savedRemaining)
+      && savedRemaining >= 0
+      && savedRemaining <= savedTotal
+      && !Number.isNaN(parsedStart.getTime());
+
+    if (!validSession) {
+      clearActiveSessionStorage();
+      return false;
+    }
+
+    currentMode = "focus";
+    totalSeconds = Math.round(savedTotal);
+    remainingSeconds = Math.round(savedRemaining);
+    sessionIsActive = true;
+    sessionStartedAt = parsedStart;
+    activeSessionProjectId = project.id;
+    activeSessionTaskId = String(savedSession.taskId || "");
+    activeSessionProject = project.name;
+    activeSessionTask = String(savedSession.task || "");
+    elements.sessionNotes.value = String(savedSession.notes || "");
+
+    elements.projectInput.value = project.id;
+    fillTaskSelect(elements.projectInput, elements.taskInput);
+    elements.taskInput.value = findTask(project, activeSessionTaskId) ? activeSessionTaskId : "";
+    elements.compactProjectInput.value = project.id;
+    fillTaskSelect(elements.compactProjectInput, elements.compactTaskInput);
+    elements.compactTaskInput.value = findTask(project, activeSessionTaskId) ? activeSessionTaskId : "";
+
+    const elapsedSeconds = getElapsedFocusSeconds();
+    const savedCheckpoint = Number(savedSession.nextCheckpointElapsed);
+    nextCheckpointElapsed = usesSessionCheckpoints() && Number.isFinite(savedCheckpoint)
+      && savedCheckpoint > elapsedSeconds
+      ? savedCheckpoint
+      : usesSessionCheckpoints()
+        ? sessionSafety.getNextCheckpointElapsed(elapsedSeconds)
+        : null;
+    pendingCheckpointElapsed = null;
+    checkpointOpenedAt = null;
+    lastPersistedRemaining = remainingSeconds;
+    endsAt = null;
+    timerId = null;
+
+    elements.label.textContent = MODE_LABELS.focus;
+    elements.modeButtons.forEach((button) => {
+      const isSelected = button.dataset.mode === "focus";
+      button.classList.toggle("active", isSelected);
+      button.setAttribute("aria-pressed", String(isSelected));
+    });
+    setStatus("paused");
+    renderTimer();
+    updateSessionControls();
+    showRecoveredSessionMessage();
+    return true;
   }
 
   function findProject(projectId) {
@@ -1144,6 +1325,100 @@ document.addEventListener("DOMContentLoaded", () => {
     elements.compactToggleButton.textContent = buttonText;
   }
 
+  function openSessionCheckpoint() {
+    pendingCheckpointElapsed = nextCheckpointElapsed;
+    checkpointOpenedAt = Date.now();
+    showCheckpointPanel({
+      state: "pending",
+      title: "¿Sigues estudiando?",
+      description: "Control breve de la sesión larga.",
+      continueText: "Sigo estudiando",
+      pauseText: "Pausar aquí",
+    });
+    playCheckpointSound();
+    persistActiveSession(true);
+  }
+
+  function confirmSessionCheckpoint() {
+    if (checkpointPanelState !== "pending") return;
+
+    pendingCheckpointElapsed = null;
+    checkpointOpenedAt = null;
+    nextCheckpointElapsed = sessionSafety.getNextCheckpointElapsed(getElapsedFocusSeconds());
+    hideCheckpointPanel();
+    persistActiveSession(true);
+  }
+
+  function pauseAtSessionCheckpoint(automatically = false) {
+    if (pendingCheckpointElapsed === null) return;
+
+    const checkpointElapsed = pendingCheckpointElapsed;
+    window.clearInterval(timerId);
+    timerId = null;
+    endsAt = null;
+    remainingSeconds = sessionSafety.getRemainingAtCheckpoint(totalSeconds, checkpointElapsed);
+    pendingCheckpointElapsed = null;
+    checkpointOpenedAt = null;
+    nextCheckpointElapsed = sessionSafety.getNextCheckpointElapsed(checkpointElapsed);
+    renderTimer();
+    setStatus("paused");
+
+    if (automatically) {
+      showCheckpointPanel({
+        state: "paused",
+        title: "Sesión pausada por seguridad",
+        description: `Alfie dejó de contar en ${formatCompactDuration(checkpointElapsed)}.`,
+        showActions: false,
+      });
+    } else {
+      hideCheckpointPanel();
+    }
+
+    persistActiveSession(true);
+  }
+
+  function checkSessionCheckpoint() {
+    if (!usesSessionCheckpoints() || !timerId || remainingSeconds === 0) return;
+
+    if (pendingCheckpointElapsed !== null) {
+      const graceHasEnded = Date.now() - checkpointOpenedAt
+        >= sessionSafety.CHECKPOINT_GRACE_SECONDS * 1000;
+      if (graceHasEnded) pauseAtSessionCheckpoint(true);
+      return;
+    }
+
+    if (nextCheckpointElapsed === null) {
+      nextCheckpointElapsed = sessionSafety.getNextCheckpointElapsed(getElapsedFocusSeconds());
+    }
+
+    if (getElapsedFocusSeconds() >= nextCheckpointElapsed) {
+      openSessionCheckpoint();
+    }
+  }
+
+  function handleCheckpointContinue() {
+    if (checkpointPanelState === "pending") {
+      confirmSessionCheckpoint();
+      return;
+    }
+
+    if (checkpointPanelState === "paused" && !timerId) {
+      hideCheckpointPanel();
+      startTimer();
+    }
+  }
+
+  function handleCheckpointPause() {
+    if (checkpointPanelState === "pending") {
+      pauseAtSessionCheckpoint();
+      return;
+    }
+
+    if (checkpointPanelState === "paused") {
+      finishAndSaveSession();
+    }
+  }
+
   function startTimer() {
     if (currentMode === "focus" && !validateStudyForm()) {
       return;
@@ -1159,8 +1434,11 @@ document.addEventListener("DOMContentLoaded", () => {
       activeSessionTaskId = task?.id || "";
       activeSessionProject = project.name;
       activeSessionTask = task?.name || "";
+      initializeCheckpointSchedule();
       updateSessionControls();
     }
+
+    if (checkpointPanelState === "paused") hideCheckpointPanel();
 
     // Preparamos el audio durante el clic del usuario. Algunos navegadores
     // bloquean sonidos si la página no ha recibido antes una interacción.
@@ -1171,6 +1449,7 @@ document.addEventListener("DOMContentLoaded", () => {
     endsAt = Date.now() + remainingSeconds * 1000;
     timerId = window.setInterval(updateRemainingTime, 250);
     setStatus("running");
+    persistActiveSession(true);
   }
 
   function updateRemainingTime() {
@@ -1180,14 +1459,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (remainingSeconds === 0) {
       finishTimer();
+      return;
     }
+
+    checkSessionCheckpoint();
+    persistActiveSession();
   }
 
   function pauseTimer() {
     window.clearInterval(timerId);
     timerId = null;
     endsAt = null;
+    if (pendingCheckpointElapsed !== null) {
+      pendingCheckpointElapsed = null;
+      checkpointOpenedAt = null;
+      nextCheckpointElapsed = sessionSafety.getNextCheckpointElapsed(getElapsedFocusSeconds());
+    }
+    hideCheckpointPanel();
     setStatus("paused");
+    persistActiveSession(true);
   }
 
   function resetTimer() {
@@ -1200,6 +1490,11 @@ document.addEventListener("DOMContentLoaded", () => {
     activeSessionTask = "";
     activeSessionProjectId = "";
     activeSessionTaskId = "";
+    nextCheckpointElapsed = null;
+    pendingCheckpointElapsed = null;
+    checkpointOpenedAt = null;
+    hideCheckpointPanel();
+    clearActiveSessionStorage();
     totalSeconds = settings[currentMode] * 60;
     remainingSeconds = totalSeconds;
     setStatus("ready");
@@ -1211,6 +1506,7 @@ document.addEventListener("DOMContentLoaded", () => {
     window.clearInterval(timerId);
     timerId = null;
     endsAt = null;
+    hideCheckpointPanel();
     saveFocusSession(totalSeconds);
     setStatus("finished");
     updateSessionControls();
@@ -1222,11 +1518,16 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const studiedSeconds = totalSeconds - remainingSeconds;
+    const studiedSeconds = pendingCheckpointElapsed === null
+      ? totalSeconds - remainingSeconds
+      : pendingCheckpointElapsed;
 
     window.clearInterval(timerId);
     timerId = null;
     endsAt = null;
+    pendingCheckpointElapsed = null;
+    checkpointOpenedAt = null;
+    hideCheckpointPanel();
     remainingSeconds = 0;
     renderTimer();
     saveFocusSession(studiedSeconds);
@@ -1278,6 +1579,32 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const context = getAudioContext();
     if (context?.state === "suspended") context.resume().catch(() => {});
+  }
+
+  function playCheckpointSound() {
+    if (!settings.soundEnabled || settings.soundVolume <= 0) return;
+
+    const context = getAudioContext();
+    if (!context) return;
+    if (context.state === "suspended") context.resume().catch(() => {});
+
+    // Un control de continuidad usa una sola nota corta. El final de sesión
+    // mantiene las tres notas para que ambos avisos sean fáciles de distinguir.
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    const startsAt = context.currentTime;
+    const endsAt = startsAt + 0.18;
+    const volume = Math.min(1, Math.max(0, settings.soundVolume / 100)) * 0.08;
+
+    oscillator.type = "sine";
+    oscillator.frequency.value = 660;
+    gain.gain.setValueAtTime(0.0001, startsAt);
+    gain.gain.exponentialRampToValueAtTime(volume, startsAt + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, endsAt);
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+    oscillator.start(startsAt);
+    oscillator.stop(endsAt);
   }
 
   function playCompletionSound(useFormValues = false) {
@@ -1356,6 +1683,11 @@ document.addEventListener("DOMContentLoaded", () => {
     activeSessionTask = "";
     activeSessionProjectId = "";
     activeSessionTaskId = "";
+    nextCheckpointElapsed = null;
+    pendingCheckpointElapsed = null;
+    checkpointOpenedAt = null;
+    hideCheckpointPanel();
+    clearActiveSessionStorage();
     elements.sessionNotes.value = "";
     saveStudySessions();
     renderTodayStats();
@@ -1527,6 +1859,7 @@ document.addEventListener("DOMContentLoaded", () => {
     elements.settingsForm.elements.longBreak.value = settings.longBreak;
     elements.soundEnabled.checked = settings.soundEnabled;
     elements.compactMode.checked = settings.compactMode;
+    elements.sessionCheckpoints.checked = settings.sessionCheckpoints;
     elements.soundVolume.value = settings.soundVolume;
     renderSoundSettings();
     elements.dataBackupStatus.classList.add("d-none");
@@ -1657,6 +1990,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function saveSettings(event) {
     event.preventDefault();
     const formData = new FormData(elements.settingsForm);
+    const activeFocusSession = hasActiveFocusSession();
 
     settings = normalizeSettings({
       focus: Number(formData.get("focus")),
@@ -1665,6 +1999,7 @@ document.addEventListener("DOMContentLoaded", () => {
       soundEnabled: formData.has("soundEnabled"),
       soundVolume: Number(formData.get("soundVolume")),
       compactMode: formData.has("compactMode"),
+      sessionCheckpoints: formData.has("sessionCheckpoints"),
     });
 
     // JSON.stringify convierte el objeto en texto para poder guardarlo.
@@ -1672,6 +2007,18 @@ document.addEventListener("DOMContentLoaded", () => {
     notifyStudyDataChanged();
     settingsModal.hide();
     applyCompactMode();
+    if (activeFocusSession) {
+      if (!usesSessionCheckpoints()) {
+        nextCheckpointElapsed = null;
+        pendingCheckpointElapsed = null;
+        checkpointOpenedAt = null;
+        hideCheckpointPanel();
+      } else if (nextCheckpointElapsed === null) {
+        nextCheckpointElapsed = sessionSafety.getNextCheckpointElapsed(getElapsedFocusSeconds());
+      }
+      persistActiveSession(true);
+      return;
+    }
     if (settings.compactMode && currentMode !== "focus") changeMode("focus");
     else resetTimer();
   }
@@ -1691,6 +2038,12 @@ document.addEventListener("DOMContentLoaded", () => {
   elements.compactToggleButton.addEventListener("click", toggleTimer);
   elements.compactSaveSessionButton.addEventListener("click", finishAndSaveSession);
   elements.compactResetButton.addEventListener("click", resetTimer);
+  elements.checkpointContinueButtons.forEach((button) => {
+    button.addEventListener("click", handleCheckpointContinue);
+  });
+  elements.checkpointPauseButtons.forEach((button) => {
+    button.addEventListener("click", handleCheckpointPause);
+  });
   elements.studyForm.addEventListener("submit", (event) => event.preventDefault());
   elements.projectInput.addEventListener("input", validateStudyForm);
   elements.projectInput.addEventListener("change", () => {
@@ -1748,6 +2101,10 @@ document.addEventListener("DOMContentLoaded", () => {
     statsResizeId = window.setTimeout(renderStats, 120);
   });
 
+  // pagehide también se ejecuta en móvil cuando el navegador aparta o cierra
+  // la página. Solo guardamos el estado; nunca mostramos un aviso al usuario.
+  window.addEventListener("pagehide", () => persistActiveSession(true));
+
   document.addEventListener("keydown", (event) => {
     const isUsingControl = ["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A"].includes(
       document.activeElement.tagName,
@@ -1766,7 +2123,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderProjectSelectors();
   renderProjectsManager();
   elements.historyDate.value = getLocalDateKey(new Date());
-  changeMode(currentMode);
+  if (!restoreActiveSession()) changeMode(currentMode);
   changeStatsRange(currentStatsRange);
   changeProjectRange(currentProjectRange);
   renderCalendar();

@@ -57,7 +57,15 @@ function setLoading(loading) {
 function getLocalStudyData() {
   const settings = readJson(
     getStorageKey(SETTINGS_BASE),
-    { focus: 25, shortBreak: 5, longBreak: 15, soundEnabled: true, soundVolume: 60 },
+    {
+      focus: 25,
+      shortBreak: 5,
+      longBreak: 15,
+      soundEnabled: true,
+      soundVolume: 60,
+      compactMode: false,
+      sessionCheckpoints: true,
+    },
   );
   const projects = readJson(getStorageKey(PROJECTS_BASE), []);
   const sessions = readJson(getStorageKey(SESSIONS_BASE), []).map((session) => ({
@@ -221,6 +229,8 @@ async function downloadFromCloud() {
       ...studyData.settings,
       soundEnabled: localSettings.soundEnabled !== false,
       soundVolume: Number(localSettings.soundVolume ?? 60),
+      compactMode: localSettings.compactMode === true,
+      sessionCheckpoints: localSettings.sessionCheckpoints !== false,
     };
 
     localStorage.setItem(getStorageKey(SETTINGS_BASE), JSON.stringify(mergedSettings));

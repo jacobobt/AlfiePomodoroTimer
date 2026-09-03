@@ -16,7 +16,7 @@
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/styles.css?v=7" />
+    <link rel="stylesheet" href="css/styles.css?v=8" />
   </head>
   <body>
     <nav class="navbar navbar-expand bg-white border-bottom">
@@ -81,6 +81,15 @@
         <div class="compact-timer-display" aria-live="polite">
           <time id="compact-timer-time" datetime="PT25M">25:00</time>
           <span id="compact-timer-status">Preparado</span>
+        </div>
+
+        <div class="session-checkpoint d-none mt-3" data-session-checkpoint role="status" aria-live="polite">
+          <strong data-checkpoint-title>¿Sigues estudiando?</strong>
+          <p class="mb-0" data-checkpoint-description>Confirma para continuar contando el tiempo.</p>
+          <div class="session-checkpoint__actions" data-checkpoint-actions>
+            <button class="btn btn-success btn-sm" data-checkpoint-continue type="button">Sigo estudiando</button>
+            <button class="btn btn-outline-secondary btn-sm" data-checkpoint-pause type="button">Pausar aquí</button>
+          </div>
         </div>
 
         <div class="d-grid gap-2 mt-4">
@@ -204,6 +213,15 @@
                 <button class="btn btn-outline-secondary px-4 fw-semibold" id="reset-timer" type="button">
                   Reiniciar
                 </button>
+              </div>
+
+              <div class="session-checkpoint d-none mx-auto mt-3" data-session-checkpoint role="status" aria-live="polite">
+                <strong data-checkpoint-title>¿Sigues estudiando?</strong>
+                <p class="mb-0" data-checkpoint-description>Confirma para continuar contando el tiempo.</p>
+                <div class="session-checkpoint__actions" data-checkpoint-actions>
+                  <button class="btn btn-success btn-sm" data-checkpoint-continue type="button">Sigo estudiando</button>
+                  <button class="btn btn-outline-secondary btn-sm" data-checkpoint-pause type="button">Pausar aquí</button>
+                </div>
               </div>
 
               <p class="text-secondary small mt-3 mb-0 timer-keyboard-hint">
@@ -801,6 +819,28 @@
 
             <hr class="my-4" />
 
+            <section aria-labelledby="session-checkpoints-title">
+              <p class="section-label mb-2">Precisión</p>
+              <div class="d-flex justify-content-between align-items-start gap-3">
+                <div>
+                  <h3 class="h6 fw-bold mb-1" id="session-checkpoints-title">Controles en sesiones largas</h3>
+                  <p class="text-secondary small mb-0">Cada 45 min · pausa tras 2 min sin respuesta.</p>
+                </div>
+                <div class="form-check form-switch m-0">
+                  <input
+                    class="form-check-input"
+                    id="session-checkpoints-enabled"
+                    name="sessionCheckpoints"
+                    type="checkbox"
+                    role="switch"
+                  />
+                  <label class="visually-hidden" for="session-checkpoints-enabled">Activar controles en sesiones largas</label>
+                </div>
+              </div>
+            </section>
+
+            <hr class="my-4" />
+
             <section aria-labelledby="compact-mode-title">
               <p class="section-label mb-2">Vista</p>
               <div class="d-flex justify-content-between align-items-start gap-3">
@@ -916,8 +956,9 @@
     <script src="js/worldCatalog.js?v=2" defer></script>
     <script src="js/worldScenes.js?v=2" defer></script>
     <script src="js/world.js?v=4" defer></script>
-    <script src="js/app.js?v=19" defer></script>
+    <script src="js/sessionSafety.js?v=1" defer></script>
+    <script src="js/app.js?v=20" defer></script>
     <script type="module" src="js/auth.js?v=6"></script>
-    <script type="module" src="js/sync.js?v=8"></script>
+    <script type="module" src="js/sync.js?v=9"></script>
   </body>
 </html>
