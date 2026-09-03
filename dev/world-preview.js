@@ -2,6 +2,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const catalog = window.AlfieWorldCatalog;
   const container = document.querySelector("#preview-list");
   const alfieImage = new Image();
+  const eraNumerals = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
 
   function formatHours(minutes) {
     return `${Math.floor(minutes / 60)} h`;
@@ -19,9 +20,10 @@ document.addEventListener("DOMContentLoaded", () => {
       section.setAttribute("aria-labelledby", `preview-era-${era.id}`);
       heading.className = "h4 fw-bold mb-1";
       heading.id = `preview-era-${era.id}`;
-      heading.textContent = `Era ${era.id} · ${era.name}`;
+      heading.textContent = `Era ${eraNumerals[era.id]} · ${era.name}`;
       meta.className = "text-secondary mb-3";
-      meta.textContent = era.id === 8 ? "1.600 h y crecimiento continuo" : `${formatHours(era.start)} – ${formatHours(era.end)}`;
+      const hours = era.id === 8 ? "1.000 h en adelante" : `${formatHours(era.start)} – ${formatHours(era.end)}`;
+      meta.textContent = `${era.location} · ${era.tagline} · ${hours}`;
       stage.className = "preview-stage";
       canvas.width = 1600;
       canvas.height = 900;

@@ -60,7 +60,7 @@ El catalogo inicial se considerara `progression-v1`. Los identificadores y
 umbrales publicados no se modificaran silenciosamente, para que un mundo no
 cambie de forma inesperada al actualizar la aplicacion.
 
-## Era 0: El rincon
+## Era I: El Refugio
 
 La primera entrega cubre de 0 a 5 horas. Debe sentirse humilde, calida y
 generosa: durante las primeras horas ocurre algo visible con frecuencia.
@@ -81,8 +81,8 @@ generosa: durante las primeras horas ocurre algo visible con frecuencia.
 | 275 min | Lampara calida | Se enciende por la noche |
 | 300 min | Se revela la salida al patio | La camara se aleja ligeramente |
 
-La recompensa de 300 minutos sirve como transicion hacia Era 1. No elimina el
-rincon: revela que formaba parte de un espacio mayor.
+La recompensa de 300 minutos sirve como transicion hacia Era II. No elimina el
+refugio: revela que formaba parte de un espacio mayor.
 
 ## Comportamiento de las recompensas
 
@@ -112,19 +112,20 @@ Esto permite alejarla progresivamente sin sustituir los objetos anteriores.
 La primera implementacion utilizara JavaScript puro, Canvas y recursos PNG con
 fondo transparente. Respetara la preferencia del sistema para reducir movimiento.
 
-## Alcance de la primera entrega
+## Base de la primera entrega
 
 - Selector del mundo por proyecto.
 - Calculo de minutos acumulados desde las sesiones.
-- Escena completa de Era 0.
+- Escena completa de Era I.
 - Alfie visible en todo momento.
 - Una animacion tranquila y una celebracion.
 - Objetos persistentes para los trece hitos iniciales.
 - Barra hacia la siguiente recompensa.
 - Vista responsive para ordenador y movil.
 
-Quedan fuera de esta entrega el patio completo, jardin, casa, ciudad, economia,
-monedas, compras, personalizacion y decisiones de construccion.
+Esta base se amplio despues con los ocho escenarios restantes, la cronologia de
+eras y la galeria comparativa. Siguen fuera la economia, monedas, compras,
+personalizacion y decisiones de construccion.
 
 ## Recursos necesarios antes de programar la escena
 
@@ -156,7 +157,7 @@ Rasgos que deben mantenerse:
 
 La fotografia privada utilizada como referencia no forma parte del repositorio.
 
-## Prototipo funcional de Era 0
+## Prototipo funcional de Era I
 
 La rama `codex/desarrollo` incluye una primera version jugable del rincon:
 
@@ -172,21 +173,31 @@ La rama `codex/desarrollo` incluye una primera version jugable del rincon:
 No se ha cambiado el formato de proyectos ni sesiones. Por eso esta capa visual
 puede probarse con datos locales y retirarse sin afectar al historial existente.
 
-## Atlas completo: eras 1 a 8
+## Civilizacion de Alfie: eras I a IX
 
 La progresion `progression-v1` continua con estas escalas:
 
-| Era | Horas | Escenario principal |
-| --- | ---: | --- |
-| 0 | 0–5 | El rincon |
-| 1 | 5–20 | El patio |
-| 2 | 20–50 | El jardin |
-| 3 | 50–100 | La casa |
-| 4 | 100–200 | La finca |
-| 5 | 200–350 | La costa |
-| 6 | 350–600 | Alfie City |
-| 7 | 600–1.000 | El reino de Alfie |
-| 8 | 1.000+ | El universo de Alfie |
+| Era | Nombre | Horas | Territorio | Idea visual |
+| --- | --- | ---: | --- | --- |
+| I | El Refugio | 0–5 | El rincon | Un comienzo humilde que se llena de recuerdos |
+| II | El Campamento | 5–20 | El patio | Tiendas, empalizada, fuego y primeros pobladores |
+| III | La Aldea | 20–50 | El jardin | Casas, cultivos, molino y caminos compartidos |
+| IV | La Villa | 50–100 | La casa | Mercado, gran salon y calles mas activas |
+| V | La Fortaleza | 100–200 | La finca | Murallas, torres, estandartes y un gran bastion |
+| VI | Los Navegantes | 200–350 | La costa | Puerto, faro, barcos y comercio maritimo |
+| VII | La Industria | 350–600 | Alfie City | Ferrocarril, fabricas, parques y vida urbana |
+| VIII | El Imperio | 600–1.000 | El reino de Alfie | Palacio, gran avenida, catedral y plataforma espacial |
+| IX | La Era Estelar | 1.000+ | El universo de Alfie | Bases orbitales, constelaciones y nuevos planetas |
+
+La inspiracion esta en la sensacion de avanzar por edades historicas de los
+juegos de estrategia, sin copiar edificios, interfaz ni arte de una franquicia.
+Cada paso debe cambiar la escala de la civilizacion: refugio, asentamiento,
+aldea, villa, fortaleza, expansion maritima, industria, imperio y espacio.
+
+La cronologia situada bajo el diorama muestra las nueve eras. Las alcanzadas se
+pueden pulsar para visitar el pasado del proyecto y las futuras permanecen
+bloqueadas. El nombre, el territorio y el lema visibles sobre la escena ayudan
+a entender inmediatamente en que momento de la historia se encuentra Alfie.
 
 El catalogo contiene grandes recompensas hasta las 1.600 horas. A partir de ese
 punto, cada bloque adicional de 25 minutos sigue dejando una estrella. Por tanto,
@@ -198,9 +209,10 @@ El codigo del mundo se divide en tres responsabilidades:
 - `worldScenes.js`: funciones de Canvas que dibujan cada diorama.
 - `world.js`: proyectos, sesiones, progreso, navegacion y celebraciones.
 
-La aplicacion permite recorrer todas las eras ya alcanzadas con los controles de
-anterior y siguiente. La escena actual sigue siendo la predeterminada y explorar
-un recuerdo anterior no cambia las horas ni el proyecto seleccionado.
+La aplicacion permite recorrer todas las eras ya alcanzadas con la cronologia y
+los controles de anterior y siguiente. La escena actual sigue siendo la
+predeterminada y explorar una era anterior no cambia las horas ni el proyecto
+seleccionado.
 
 Cada bloque completo de 25 minutos incrementa el contador de huellas y añade un
 detalle ambiental determinista: flores, luces o estrellas segun la era. Los hitos

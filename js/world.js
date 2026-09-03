@@ -5,11 +5,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const elements = {
     canvas: document.querySelector("#alfie-world-canvas"),
     empty: document.querySelector("#world-empty"),
+    ageBanner: document.querySelector("#world-age-banner"),
+    ageName: document.querySelector("#world-age-name"),
+    ageLocation: document.querySelector("#world-age-location"),
     projectSelect: document.querySelector("#world-project-select"),
     era: document.querySelector("#alfie-world-era"),
     previousEra: document.querySelector("#world-previous-era"),
     nextEra: document.querySelector("#world-next-era"),
     eraPosition: document.querySelector("#world-era-position"),
+    eraTrack: document.querySelector("#world-era-track"),
     totalTime: document.querySelector("#world-total-time"),
     unlockCount: document.querySelector("#world-unlock-count"),
     footprintCount: document.querySelector("#world-footprint-count"),
@@ -39,6 +43,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let celebrationEndsAt = 0;
   let toastEndsAt = 0;
   let lastFrameAt = 0;
+  const ERA_NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
 
   function formatDuration(totalSeconds) {
     const hours = Math.floor(totalSeconds / 3600);
@@ -140,19 +145,67 @@ document.addEventListener("DOMContentLoaded", () => {
     elements.unlockToast.classList.add("is-visible");
   }
 
+  function getEraLabel(era) {
+    return `Era ${ERA_NUMERALS[era.id] || era.id + 1}`;
+  }
+
+  function renderEraTrack() {
+    const lastUnlockedEra = currentProgress?.currentEra.id ?? -1;
+    elements.eraTrack.innerHTML = "";
+
+    catalog.ERAS.forEach((era) => {
+      const button = document.createElement("button");
+      const number = document.createElement("span");
+      const name = document.createElement("span");
+      const isUnlocked = era.id <= lastUnlockedEra;
+      const isCurrent = era.id === viewedEraId && isUnlocked;
+
+      button.type = "button";
+      button.className = `world-era-step${isUnlocked ? " is-unlocked" : ""}${isCurrent ? " is-current" : ""}`;
+      button.disabled = !isUnlocked;
+      button.setAttribute("role", "tab");
+      button.setAttribute("aria-selected", String(isCurrent));
+      button.setAttribute("aria-label", `${getEraLabel(era)}: ${era.name}${isUnlocked ? "" : ", bloqueada"}`);
+      number.className = "world-era-step__number";
+      number.textContent = ERA_NUMERALS[era.id] || String(era.id + 1);
+      name.className = "world-era-step__name";
+      name.textContent = era.shortName;
+      button.append(number, name);
+
+      button.addEventListener("click", () => {
+        viewedEraId = era.id;
+        updateEraBrowser();
+        drawFrame(performance.now());
+      });
+
+      elements.eraTrack.appendChild(button);
+    });
+  }
+
   function updateEraBrowser() {
     if (!currentProgress) {
       elements.previousEra.disabled = true;
       elements.nextEra.disabled = true;
-      elements.eraPosition.textContent = "Era 0 de 8";
+      elements.ageBanner.classList.add("d-none");
+      elements.eraPosition.textContent = "Ninguna era desbloqueada";
+      renderEraTrack();
       return;
     }
 
     const viewedEra = catalog.ERAS[viewedEraId];
-    elements.era.textContent = `Era ${viewedEra.id} · ${viewedEra.name}`;
-    elements.eraPosition.textContent = `Era ${viewedEra.id} de 8`;
+    const viewedEraMilestones = catalog.getEraMilestones(viewedEra.id);
+    const viewedEraUnlocked = viewedEraMilestones.filter(
+      (milestone) => currentProgress.totalMinutes >= milestone.minutes,
+    );
+    elements.ageBanner.classList.remove("d-none");
+    elements.ageName.textContent = viewedEra.name;
+    elements.ageLocation.textContent = viewedEra.location;
+    elements.era.textContent = `${getEraLabel(viewedEra)} · ${viewedEra.name} · ${viewedEra.tagline}`;
+    elements.unlockCount.textContent = `${viewedEraUnlocked.length} de ${viewedEraMilestones.length}`;
+    elements.eraPosition.textContent = `${getEraLabel(viewedEra)} de ${ERA_NUMERALS.at(-1)}`;
     elements.previousEra.disabled = viewedEraId === 0;
     elements.nextEra.disabled = viewedEraId >= currentProgress.currentEra.id;
+    renderEraTrack();
   }
 
   function drawProjectThumbnail(canvas, progress) {
@@ -209,7 +262,7 @@ document.addEventListener("DOMContentLoaded", () => {
       card.setAttribute("aria-pressed", String(isSelected));
       card.setAttribute(
         "aria-label",
-        `${project.name}: ${formatDuration(progress.totalSeconds)}, Era ${progress.currentEra.id}, ${progress.currentEra.name}`,
+        `${project.name}: ${formatDuration(progress.totalSeconds)}, ${getEraLabel(progress.currentEra)}, ${progress.currentEra.name}`,
       );
 
       canvas.width = 800;
@@ -221,7 +274,7 @@ document.addEventListener("DOMContentLoaded", () => {
       projectTime.className = "world-project-card__time";
       projectTime.textContent = formatDuration(progress.totalSeconds);
       meta.className = "world-project-card__meta";
-      eraName.textContent = `Era ${progress.currentEra.id} · ${progress.currentEra.name}`;
+      eraName.textContent = `${getEraLabel(progress.currentEra)} · ${progress.currentEra.name}`;
       comparison.textContent = `${Math.round(relativePercentage)}%`;
       track.className = "world-project-card__track";
       track.setAttribute("role", "progressbar");
@@ -285,7 +338,7 @@ document.addEventListener("DOMContentLoaded", () => {
     elements.progressBar.style.width = `${progress.percentage}%`;
     elements.canvas.setAttribute(
       "aria-label",
-      `${project.name}: ${formatDuration(progress.totalSeconds)}, Era ${progress.currentEra.id}, ${progress.currentEra.name}`,
+      `${project.name}: ${formatDuration(progress.totalSeconds)}, ${getEraLabel(progress.currentEra)}, ${progress.currentEra.name}`,
     );
     updateEraBrowser();
     renderProjectGallery();

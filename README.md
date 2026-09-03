@@ -27,13 +27,13 @@ Aplicación web para estudiar con sesiones Pomodoro y, en las próximas fases, r
 
 ## Mundo de Alfie
 
-La rama `codex/desarrollo` incorpora un diorama Canvas que transforma las horas
-de cada proyecto en un mundo propio de Alfie:
+La aplicación incorpora una civilización Canvas que transforma las horas de
+cada proyecto en un mundo propio de Alfie:
 
-- Nueve eras desde el rincón inicial hasta el universo.
+- Nueve eras con identidad propia, desde El Refugio hasta La Era Estelar.
 - 69 grandes recompensas entre 25 minutos y 1.600 horas.
-- Huellas visuales por cada bloque completo de 25 minutos.
-- Navegación por las eras ya alcanzadas.
+- Construcciones y detalles ambientales por cada bloque completo de 25 minutos.
+- Cronología interactiva para recorrer las eras ya alcanzadas.
 - Galería comparativa de proyectos con miniaturas, horas y progreso relativo.
 - Celebraciones breves, modo día/noche y diseño responsive.
 - Progreso calculado desde las sesiones existentes, sin modificar su formato.

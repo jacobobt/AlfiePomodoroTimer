@@ -8,6 +8,14 @@ const catalog = window.AlfieWorldCatalog;
 assert.equal(catalog.ERAS.length, 9, "Deben existir nueve eras");
 assert.equal(catalog.MILESTONES.length, 69, "progression-v1 debe conservar sus 69 hitos");
 
+catalog.ERAS.forEach((era, index) => {
+  assert.equal(era.id, index, "Las eras deben mantener un orden continuo");
+  assert.ok(era.name, `La era ${index} necesita un nombre`);
+  assert.ok(era.shortName, `La era ${index} necesita un nombre corto para la cronología`);
+  assert.ok(era.location, `La era ${index} necesita una ubicación`);
+  assert.ok(era.tagline, `La era ${index} necesita un lema`);
+});
+
 catalog.MILESTONES.forEach((milestone, index) => {
   if (index > 0) {
     assert.ok(
